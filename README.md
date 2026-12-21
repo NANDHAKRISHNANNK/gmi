@@ -36,6 +36,10 @@ docker compose up -d
 - Conflict strategies: supersede, reject, quarantine, coexist, authority_wins
 - Trust levels drive enterprise vs agent memory admission
 
+## API docs
+Once the server is running, interactive FastAPI docs are available at:
+`http://localhost:8000/docs`
+
 ## Testing
 ```bash
 pytest tests/unit tests/temporal tests/security tests/adversarial
