@@ -27,7 +27,9 @@ from governed_memory.core.models import (
 tracer = trace.get_tracer("governed_memory.rest")
 
 
-def create_app(service: GovernanceService | None = None, settings: Settings | None = None) -> FastAPI:
+def create_app(
+    service: GovernanceService | None = None, settings: Settings | None = None
+) -> FastAPI:
     cfg = settings or get_settings()
     svc = service or GovernanceService.from_settings(cfg)
     gateway = UniversalGateway(svc)
@@ -57,7 +59,9 @@ def create_app(service: GovernanceService | None = None, settings: Settings | No
         bearer = None
         if authorization and authorization.lower().startswith("bearer "):
             bearer = authorization[7:].strip()
-        return await gateway.resolve_identity(api_key=x_api_key, bearer_token=bearer, trace_id=x_trace_id)
+        return await gateway.resolve_identity(
+            api_key=x_api_key, bearer_token=bearer, trace_id=x_trace_id
+        )
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:

@@ -18,7 +18,9 @@ class AuditEngine:
         self._storage = storage
         self._authz = authz
 
-    async def query(self, request: AuditQueryRequest, identity: VerifiedIdentity) -> list[AuditReceiptRecord]:
+    async def query(
+        self, request: AuditQueryRequest, identity: VerifiedIdentity
+    ) -> list[AuditReceiptRecord]:
         async with self._storage.readonly() as session:
             rbac_pol = await session.get_active_policy(identity.tenant_id, "rbac")
             self._authz.authorize_action(

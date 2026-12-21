@@ -89,7 +89,11 @@ class GovernanceService:
             else InMemoryStorageBackend()
         )
         embedder: EmbeddingProvider
-        if cfg.embedding_provider == "openai_compatible" and cfg.embedding_api_url and cfg.embedding_api_key:
+        if (
+            cfg.embedding_provider == "openai_compatible"
+            and cfg.embedding_api_url
+            and cfg.embedding_api_key
+        ):
             embedder = OpenAICompatibleEmbedder(
                 api_url=cfg.embedding_api_url,
                 api_key=cfg.embedding_api_key,
@@ -151,9 +155,13 @@ class GovernanceService:
                 is_active=bool(row.get("is_active", True)),
             )
             if rec.expires_at is not None:
-                exp = rec.expires_at if rec.expires_at.tzinfo else rec.expires_at.replace(tzinfo=UTC)
+                exp = (
+                    rec.expires_at if rec.expires_at.tzinfo else rec.expires_at.replace(tzinfo=UTC)
+                )
                 if datetime.now(UTC) >= exp and self.settings.fail_closed_on_expired_policy:
-                    raise PolicyExpiredError(f"Policy {rec.policy_id} ({ptype}) expired; failing closed")
+                    raise PolicyExpiredError(
+                        f"Policy {rec.policy_id} ({ptype}) expired; failing closed"
+                    )
             self.policy_cache.put(rec)
 
     # --- Core Governed Operations ---
@@ -177,10 +185,14 @@ class GovernanceService:
     async def approve(self, request: ApprovalRequest, identity: VerifiedIdentity) -> dict[str, Any]:
         return await self.recovery_engine.approve(request, identity)
 
-    async def quarantine(self, request: QuarantineExecuteRequest, identity: VerifiedIdentity) -> RecoveryReport:
+    async def quarantine(
+        self, request: QuarantineExecuteRequest, identity: VerifiedIdentity
+    ) -> RecoveryReport:
         return await self.recovery_engine.execute(request, identity)
 
-    async def audit(self, request: AuditQueryRequest, identity: VerifiedIdentity) -> list[AuditReceiptRecord]:
+    async def audit(
+        self, request: AuditQueryRequest, identity: VerifiedIdentity
+    ) -> list[AuditReceiptRecord]:
         return await self.audit_engine.query(request, identity)
 
     # --- Bootstrap & Administrative Registration ---

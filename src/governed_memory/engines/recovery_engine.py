@@ -68,8 +68,12 @@ class RecoveryEngine:
                     continue
                 prev_compromised = (
                     prev.fact_id in affected_id_set
-                    or (request.target.type.value == "agent" and prev.created_by == request.target.id)
-                    or prev.status in (FactStatus.QUARANTINED, FactStatus.REVOKED, FactStatus.REJECTED)
+                    or (
+                        request.target.type.value == "agent"
+                        and prev.created_by == request.target.id
+                    )
+                    or prev.status
+                    in (FactStatus.QUARANTINED, FactStatus.REVOKED, FactStatus.REJECTED)
                 )
                 eligible = not prev_compromised and prev.status == FactStatus.SUPERSEDED
                 reason = (
@@ -104,7 +108,9 @@ class RecoveryEngine:
                 target_type=request.target.type.value,
                 target_id=request.target.id,
                 fact_versions=[(str(f.fact_id), f.version, f.status.value) for f in affected_facts],
-                recovery_candidate_ids=[str(c.candidate_fact_id) for c in recovery_candidates if c.eligible],
+                recovery_candidate_ids=[
+                    str(c.candidate_fact_id) for c in recovery_candidates if c.eligible
+                ],
             )
 
             case_id = uuid4()
@@ -169,9 +175,16 @@ class RecoveryEngine:
             if case["plan_hash"] != request.plan_hash:
                 raise StalePlanError("Plan hash mismatch on approval")
 
-            new_status = QuarantineCaseStatus.APPROVED.value if request.approved else QuarantineCaseStatus.REJECTED.value
+            new_status = (
+                QuarantineCaseStatus.APPROVED.value
+                if request.approved
+                else QuarantineCaseStatus.REJECTED.value
+            )
             await session.update_quarantine_case(
-                identity.tenant_id, request.case_id, status=new_status, approved_by=identity.agent_id
+                identity.tenant_id,
+                request.case_id,
+                status=new_status,
+                approved_by=identity.agent_id,
             )
             await session.append_audit_receipt(
                 {
@@ -183,12 +196,21 @@ class RecoveryEngine:
                     "decision": "allowed" if request.approved else "denied",
                     "scope_names": case["impact_plan"].get("affected_scopes", []),
                     "fact_ids": case["impact_plan"].get("affected_fact_ids", []),
-                    "policy_snapshot": {"case_id": str(request.case_id), "approved": request.approved},
+                    "policy_snapshot": {
+                        "case_id": str(request.case_id),
+                        "approved": request.approved,
+                    },
                 }
             )
-            return {"case_id": str(request.case_id), "status": new_status, "approved_by": identity.agent_id}
+            return {
+                "case_id": str(request.case_id),
+                "status": new_status,
+                "approved_by": identity.agent_id,
+            }
 
-    async def execute(self, request: QuarantineExecuteRequest, identity: VerifiedIdentity) -> RecoveryReport:
+    async def execute(
+        self, request: QuarantineExecuteRequest, identity: VerifiedIdentity
+    ) -> RecoveryReport:
         async with self._storage.transaction() as session:
             rbac_pol = await session.get_active_policy(identity.tenant_id, "rbac")
             self._authz.authorize_action(
@@ -224,9 +246,13 @@ class RecoveryEngine:
             )
             if live_hash != case["plan_hash"]:
                 await session.update_quarantine_case(
-                    identity.tenant_id, request.case_id, status=QuarantineCaseStatus.SUPERSEDED_PLAN.value
+                    identity.tenant_id,
+                    request.case_id,
+                    status=QuarantineCaseStatus.SUPERSEDED_PLAN.value,
                 )
-                raise StalePlanError("Underlying memory state changed since preview; generate a new preview")
+                raise StalePlanError(
+                    "Underlying memory state changed since preview; generate a new preview"
+                )
 
             tx_now = datetime.now(UTC)
             quarantined_ids: list[UUID] = []
@@ -237,7 +263,10 @@ class RecoveryEngine:
             # 1. Non-destructively quarantine all affected facts
             for f in live_facts:
                 await session.close_system_version(
-                    identity.tenant_id, f.fact_id, system_to=tx_now, new_status=FactStatus.QUARANTINED
+                    identity.tenant_id,
+                    f.fact_id,
+                    system_to=tx_now,
+                    new_status=FactStatus.QUARANTINED,
                 )
                 quarantined_ids.append(f.fact_id)
                 ob_id = uuid4()
@@ -249,7 +278,10 @@ class RecoveryEngine:
                         "aggregate_type": "memory_fact",
                         "aggregate_id": f.fact_id,
                         "event_type": "FACT_QUARANTINED",
-                        "payload": {"fact_id": str(f.fact_id), "status": FactStatus.QUARANTINED.value},
+                        "payload": {
+                            "fact_id": str(f.fact_id),
+                            "status": FactStatus.QUARANTINED.value,
+                        },
                         "idempotency_key": f"quarantine:{request.case_id}:{f.fact_id}",
                     }
                 )
@@ -297,12 +329,17 @@ class RecoveryEngine:
                         "source_id": uuid4(),
                         "tenant_id": identity.tenant_id,
                         "fact_id": new_fact_id,
-                        "source_system": prev.provenance.source if prev.provenance else "recovery_engine",
+                        "source_system": prev.provenance.source
+                        if prev.provenance
+                        else "recovery_engine",
                         "external_source_id": f"recovery:{request.case_id}:{prev.fact_id}",
                         "agent_id": identity.agent_id,
                         "reviewer_id": case.get("approved_by"),
                         "evidence_uri": None,
-                        "metadata": {"recovered_from": str(prev.fact_id), "case_id": str(request.case_id)},
+                        "metadata": {
+                            "recovered_from": str(prev.fact_id),
+                            "case_id": str(request.case_id),
+                        },
                     }
                 )
                 await session.insert_lineage_edge(
@@ -345,7 +382,10 @@ class RecoveryEngine:
                     "decision": "recovered" if recovered_ids else "quarantined",
                     "scope_names": case["impact_plan"].get("affected_scopes", []),
                     "fact_ids": [str(x) for x in quarantined_ids + recovered_ids],
-                    "policy_snapshot": {"case_id": str(request.case_id), "plan_hash": request.plan_hash},
+                    "policy_snapshot": {
+                        "case_id": str(request.case_id),
+                        "plan_hash": request.plan_hash,
+                    },
                 }
             )
 

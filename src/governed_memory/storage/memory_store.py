@@ -95,15 +95,27 @@ class InMemoryStorageSession:
     async def get_tenant(self, tenant_id: UUID) -> dict[str, Any] | None:
         return self._db.tenants.get(tenant_id)
 
-    async def create_tenant(self, tenant_id: UUID, name: str, status: str = "active") -> dict[str, Any]:
-        rec = {"tenant_id": tenant_id, "name": name, "status": status, "created_at": datetime.now(UTC)}
+    async def create_tenant(
+        self, tenant_id: UUID, name: str, status: str = "active"
+    ) -> dict[str, Any]:
+        rec = {
+            "tenant_id": tenant_id,
+            "name": name,
+            "status": status,
+            "created_at": datetime.now(UTC),
+        }
         self._db.tenants[tenant_id] = rec
         return rec
 
     async def create_fleet(
         self, fleet_id: UUID, tenant_id: UUID, name: str, environment: str = "production"
     ) -> dict[str, Any]:
-        rec = {"fleet_id": fleet_id, "tenant_id": tenant_id, "name": name, "environment": environment}
+        rec = {
+            "fleet_id": fleet_id,
+            "tenant_id": tenant_id,
+            "name": name,
+            "environment": environment,
+        }
         self._db.fleets[fleet_id] = rec
         return rec
 
@@ -145,18 +157,27 @@ class InMemoryStorageSession:
     async def acquire_logical_key_lock(self, tenant_id: UUID, logical_key: str) -> None:
         return None
 
-    async def get_idempotency(self, tenant_id: UUID, agent_id: str, key: str) -> dict[str, Any] | None:
+    async def get_idempotency(
+        self, tenant_id: UUID, agent_id: str, key: str
+    ) -> dict[str, Any] | None:
         return self._db.idempotency.get((tenant_id, agent_id, key))
 
     async def save_idempotency(
-        self, tenant_id: UUID, agent_id: str, key: str, request_hash: str, response_payload: dict[str, Any]
+        self,
+        tenant_id: UUID,
+        agent_id: str,
+        key: str,
+        request_hash: str,
+        response_payload: dict[str, Any],
     ) -> None:
         self._db.idempotency.setdefault(
             (tenant_id, agent_id, key),
             {"request_hash": request_hash, "response_payload": deepcopy(response_payload)},
         )
 
-    async def find_active_facts_for_key(self, tenant_id: UUID, logical_key: str) -> list[FactRecord]:
+    async def find_active_facts_for_key(
+        self, tenant_id: UUID, logical_key: str
+    ) -> list[FactRecord]:
         return [
             self._to_fact_record(r)
             for r in self._db.facts.values()
@@ -181,7 +202,12 @@ class InMemoryStorageSession:
         return self._to_fact_record(row)
 
     async def close_system_version(
-        self, tenant_id: UUID, fact_id: UUID, system_to: datetime, new_status: FactStatus, valid_to: datetime | None = None
+        self,
+        tenant_id: UUID,
+        fact_id: UUID,
+        system_to: datetime,
+        new_status: FactStatus,
+        valid_to: datetime | None = None,
     ) -> None:
         row = self._db.facts.get(fact_id)
         if row and row["tenant_id"] == tenant_id:
@@ -190,7 +216,9 @@ class InMemoryStorageSession:
             if valid_to is not None:
                 row["valid_to"] = valid_to
 
-    async def update_fact_status(self, tenant_id: UUID, fact_id: UUID, new_status: FactStatus) -> None:
+    async def update_fact_status(
+        self, tenant_id: UUID, fact_id: UUID, new_status: FactStatus
+    ) -> None:
         row = self._db.facts.get(fact_id)
         if row and row["tenant_id"] == tenant_id:
             row["status"] = new_status.value
@@ -203,7 +231,9 @@ class InMemoryStorageSession:
 
     async def get_fact_history(self, tenant_id: UUID, logical_key: str) -> list[FactRecord]:
         rows = [
-            r for r in self._db.facts.values() if r["tenant_id"] == tenant_id and r["logical_key"] == logical_key
+            r
+            for r in self._db.facts.values()
+            if r["tenant_id"] == tenant_id and r["logical_key"] == logical_key
         ]
         rows.sort(key=lambda r: r["version"])
         return [self._to_fact_record(r) for r in rows]
@@ -271,7 +301,12 @@ class InMemoryStorageSession:
             vec_score = 0.0
             if mode in ("semantic", "hybrid") and query_embedding is not None:
                 emb = self._db.embeddings.get(r["fact_id"])
-                if emb and emb["tenant_id"] == tenant_id and emb["scope_id"] in scope_set and emb["status"] == "active":
+                if (
+                    emb
+                    and emb["tenant_id"] == tenant_id
+                    and emb["scope_id"] in scope_set
+                    and emb["status"] == "active"
+                ):
                     vec_score = max(0.0, cosine_similarity(query_embedding, emb["embedding"]))
 
             score = kw_score + vec_score if query_text else 1.0
@@ -306,7 +341,11 @@ class InMemoryStorageSession:
     async def find_seed_facts_for_quarantine(
         self, tenant_id: UUID, target_type: str, target_id: str
     ) -> list[FactRecord]:
-        eligible = {FactStatus.ACTIVE.value, FactStatus.SUPERSEDED.value, FactStatus.PENDING_REVIEW.value}
+        eligible = {
+            FactStatus.ACTIVE.value,
+            FactStatus.SUPERSEDED.value,
+            FactStatus.PENDING_REVIEW.value,
+        }
         out: list[FactRecord] = []
         for r in self._db.facts.values():
             if r["tenant_id"] != tenant_id or r["status"] not in eligible:
@@ -321,7 +360,9 @@ class InMemoryStorageSession:
                 out.append(self._to_fact_record(r))
         return out
 
-    async def find_descendant_fact_ids(self, tenant_id: UUID, seed_fact_ids: list[UUID]) -> list[UUID]:
+    async def find_descendant_fact_ids(
+        self, tenant_id: UUID, seed_fact_ids: list[UUID]
+    ) -> list[UUID]:
         visited: set[UUID] = set()
         frontier = list(seed_fact_ids)
         descendants: list[UUID] = []
@@ -358,7 +399,13 @@ class InMemoryStorageSession:
         return deepcopy(c)
 
     async def update_quarantine_case(
-        self, tenant_id: UUID, case_id: UUID, *, status: str, approved_by: str | None = None, executed_at: datetime | None = None
+        self,
+        tenant_id: UUID,
+        case_id: UUID,
+        *,
+        status: str,
+        approved_by: str | None = None,
+        executed_at: datetime | None = None,
     ) -> None:
         c = self._db.quarantine_cases.get(case_id)
         if c and c["tenant_id"] == tenant_id:
@@ -440,7 +487,11 @@ class InMemoryStorageSession:
         return rec
 
     async def query_audit_receipts(
-        self, tenant_id: UUID, actor_agent_id: str | None = None, operation: str | None = None, limit: int = 50
+        self,
+        tenant_id: UUID,
+        actor_agent_id: str | None = None,
+        operation: str | None = None,
+        limit: int = 50,
     ) -> list[AuditReceiptRecord]:
         out = [r for r in self._db.audit if r.tenant_id == tenant_id]
         if actor_agent_id:

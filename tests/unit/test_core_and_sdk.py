@@ -32,12 +32,16 @@ class _TestClientTransport(httpx.BaseTransport):
             headers=dict(request.headers),
             content=request.content,
         )
-        return httpx.Response(status_code=resp.status_code, headers=resp.headers, content=resp.content)
+        return httpx.Response(
+            status_code=resp.status_code, headers=resp.headers, content=resp.content
+        )
 
 
 async def test_commit_read_history_and_masking_via_sdk(gmi_env) -> None:
     transport = _TestClientTransport(gmi_env.client)
-    with MemoryClient(endpoint="http://testserver", api_key="billing-key", transport=transport) as billing_sdk:
+    with MemoryClient(
+        endpoint="http://testserver", api_key="billing-key", transport=transport
+    ) as billing_sdk:
         res1 = billing_sdk.commit(
             scope="billing",
             fact={
@@ -71,8 +75,12 @@ async def test_commit_read_history_and_masking_via_sdk(gmi_env) -> None:
         assert hist["versions"][1]["status"] == "active"
 
     # Support reader sees masked card_last4
-    with MemoryClient(endpoint="http://testserver", api_key="support-key", transport=transport) as support_sdk:
-        q = support_sdk.query(scopes=["billing"], subject="CUSTOMER_101", predicate="billing_status")
+    with MemoryClient(
+        endpoint="http://testserver", api_key="support-key", transport=transport
+    ) as support_sdk:
+        q = support_sdk.query(
+            scopes=["billing"], subject="CUSTOMER_101", predicate="billing_status"
+        )
         assert q["total"] == 1
         assert q["facts"][0]["value"]["status"] == "past_due"
         assert q["facts"][0]["value"]["card_last4"] == "***REDACTED***"
@@ -154,7 +162,9 @@ async def test_conflict_coexist_strategy(gmi_env) -> None:
     )
     assert r1.fact_id != r2.fact_id
     res = await gmi_env.service.query(
-        QueryRequest(scopes=["agent_scratch"], subject="USER_1", retrieval=RetrievalOptions(mode="keyword")),
+        QueryRequest(
+            scopes=["agent_scratch"], subject="USER_1", retrieval=RetrievalOptions(mode="keyword")
+        ),
         identity,
     )
     assert res.total == 2

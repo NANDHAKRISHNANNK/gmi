@@ -71,20 +71,31 @@ class AuthorizationEngine:
             )
 
         if scope_name is not None:
-            is_admin = "admin" in identity.roles or "auditor" in identity.roles and action in {
-                "memory:query",
-                "memory:get",
-                "memory:history",
-                "memory:audit",
-            }
-            if not is_admin and "*" not in identity.allowed_scopes and scope_name not in identity.allowed_scopes:
+            is_admin = (
+                "admin" in identity.roles
+                or "auditor" in identity.roles
+                and action
+                in {
+                    "memory:query",
+                    "memory:get",
+                    "memory:history",
+                    "memory:audit",
+                }
+            )
+            if (
+                not is_admin
+                and "*" not in identity.allowed_scopes
+                and scope_name not in identity.allowed_scopes
+            ):
                 raise AuthorizationError(
                     f"Agent {identity.agent_id} is not permitted for scope '{scope_name}'",
                     details={"scope": scope_name},
                 )
 
         if abac_policy and scope_meta:
-            self._evaluate_abac(identity=identity, action=action, scope_meta=scope_meta, abac_policy=abac_policy)
+            self._evaluate_abac(
+                identity=identity, action=action, scope_meta=scope_meta, abac_policy=abac_policy
+            )
 
     def resolve_permitted_scopes(
         self,

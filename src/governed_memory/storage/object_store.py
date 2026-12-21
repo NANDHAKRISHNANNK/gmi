@@ -12,7 +12,9 @@ class LocalObjectStore:
         self._base = Path(base_dir)
         self._base.mkdir(parents=True, exist_ok=True)
 
-    async def put_evidence(self, key: str, content: bytes, content_type: str = "application/json") -> str:
+    async def put_evidence(
+        self, key: str, content: bytes, content_type: str = "application/json"
+    ) -> str:
         safe_key = key.lstrip("/").replace("..", "_")
         target = self._base / safe_key
         target.parent.mkdir(parents=True, exist_ok=True)

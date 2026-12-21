@@ -67,7 +67,9 @@ class ReadEngine:
                         "policy_snapshot": {"reason": "no_permitted_scopes"},
                     }
                 )
-                raise AuthorizationError("No permitted scopes for query", details={"scopes": request.scopes})
+                raise AuthorizationError(
+                    "No permitted scopes for query", details={"scopes": request.scopes}
+                )
 
             allowed_scope_ids = [s["scope_id"] for s in permitted_scopes]
             allowed_scope_names = [s["name"] for s in permitted_scopes]
@@ -91,7 +93,12 @@ class ReadEngine:
             for cand in candidates:
                 if request.temporal.recorded_as_of is None and cand.status != FactStatus.ACTIVE:
                     continue
-                if cand.status in (FactStatus.QUARANTINED, FactStatus.REVOKED, FactStatus.REJECTED, FactStatus.PENDING_REVIEW):
+                if cand.status in (
+                    FactStatus.QUARANTINED,
+                    FactStatus.REVOKED,
+                    FactStatus.REJECTED,
+                    FactStatus.PENDING_REVIEW,
+                ):
                     continue
                 if not request.include_provenance:
                     cand = cand.model_copy(update={"provenance": None})
@@ -110,7 +117,10 @@ class ReadEngine:
                     "decision": "allowed",
                     "scope_names": allowed_scope_names,
                     "fact_ids": [str(f.fact_id) for f in verified],
-                    "policy_snapshot": {"mode": request.retrieval.mode, "top_k": request.retrieval.top_k},
+                    "policy_snapshot": {
+                        "mode": request.retrieval.mode,
+                        "top_k": request.retrieval.top_k,
+                    },
                 }
             )
             return QueryResult(facts=verified, total=len(verified), trace_id=identity.trace_id)
@@ -191,7 +201,9 @@ class ReadEngine:
             )
             versions = await session.get_fact_history(identity.tenant_id, logical_key)
             masked_versions = [
-                self._authz.apply_field_masking(v, identity, masking_pol["rules"] if masking_pol else None)
+                self._authz.apply_field_masking(
+                    v, identity, masking_pol["rules"] if masking_pol else None
+                )
                 for v in versions
             ]
 

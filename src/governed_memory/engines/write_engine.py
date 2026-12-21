@@ -50,7 +50,9 @@ class WriteEngine:
         async with self._storage.transaction() as session:
             # 1. Idempotency check
             if request.idempotency_key:
-                cached = await session.get_idempotency(identity.tenant_id, identity.agent_id, request.idempotency_key)
+                cached = await session.get_idempotency(
+                    identity.tenant_id, identity.agent_id, request.idempotency_key
+                )
                 if cached:
                     if cached["request_hash"] != req_hash:
                         raise IdempotencyMismatchError(
@@ -115,7 +117,9 @@ class WriteEngine:
 
             # 4. Acquire transaction-level lock on logical key
             await session.acquire_logical_key_lock(identity.tenant_id, logical_key)
-            existing_active = await session.find_active_facts_for_key(identity.tenant_id, logical_key)
+            existing_active = await session.find_active_facts_for_key(
+                identity.tenant_id, logical_key
+            )
             next_version = (await session.get_max_version(identity.tenant_id, logical_key)) + 1
 
             conflict_pol = await session.get_active_policy(identity.tenant_id, "conflict")
@@ -148,7 +152,9 @@ class WriteEngine:
                     reason=trust_decision.reason,
                     emit_outbox=False,
                 )
-                raise ConflictRejectedError(trust_decision.reason, details={"fact_id": str(fact_id)})
+                raise ConflictRejectedError(
+                    trust_decision.reason, details={"fact_id": str(fact_id)}
+                )
 
             if trust_decision.outcome == "pending_review":
                 fact_id = uuid4()
@@ -183,7 +189,11 @@ class WriteEngine:
                 )
                 if request.idempotency_key:
                     await session.save_idempotency(
-                        identity.tenant_id, identity.agent_id, request.idempotency_key, req_hash, result.model_dump(mode="json")
+                        identity.tenant_id,
+                        identity.agent_id,
+                        request.idempotency_key,
+                        req_hash,
+                        result.model_dump(mode="json"),
                     )
                 return result
 
@@ -258,8 +268,12 @@ class WriteEngine:
                 version=next_version,
                 supersedes_id=supersedes_id,
                 event_id=event_id,
-                event_type="FACT_COMMITTED" if c_decision.new_status == FactStatus.ACTIVE else "FACT_QUARANTINED",
-                audit_decision="allowed" if c_decision.new_status == FactStatus.ACTIVE else "quarantined",
+                event_type="FACT_COMMITTED"
+                if c_decision.new_status == FactStatus.ACTIVE
+                else "FACT_QUARANTINED",
+                audit_decision="allowed"
+                if c_decision.new_status == FactStatus.ACTIVE
+                else "quarantined",
                 reason=c_decision.reason,
                 emit_outbox=(c_decision.new_status == FactStatus.ACTIVE),
             )
@@ -270,7 +284,9 @@ class WriteEngine:
                 )
 
             result = CommitResult(
-                status="committed" if c_decision.new_status == FactStatus.ACTIVE else c_decision.new_status.value,
+                status="committed"
+                if c_decision.new_status == FactStatus.ACTIVE
+                else c_decision.new_status.value,
                 fact_id=fact_id,
                 version=next_version,
                 event_id=event_id,
@@ -280,7 +296,11 @@ class WriteEngine:
             )
             if request.idempotency_key:
                 await session.save_idempotency(
-                    identity.tenant_id, identity.agent_id, request.idempotency_key, req_hash, result.model_dump(mode="json")
+                    identity.tenant_id,
+                    identity.agent_id,
+                    request.idempotency_key,
+                    req_hash,
+                    result.model_dump(mode="json"),
                 )
             return result
 

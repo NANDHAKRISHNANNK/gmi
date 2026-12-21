@@ -55,7 +55,9 @@ def _row_to_fact(row: Any) -> FactRecord:
         value=m["object_value"],
         canonical_text=m["canonical_text"],
         status=FactStatus(m["status"]),
-        confidence_score=float(m["confidence_score"]) if m["confidence_score"] is not None else None,
+        confidence_score=float(m["confidence_score"])
+        if m["confidence_score"] is not None
+        else None,
         source_authority=int(m["source_authority"]),
         valid_from=m["valid_from"],
         valid_to=m["valid_to"],
@@ -85,7 +87,9 @@ class PostgresStorageSession:
         row = res.first()
         return dict(row._mapping) if row else None
 
-    async def create_tenant(self, tenant_id: UUID, name: str, status: str = "active") -> dict[str, Any]:
+    async def create_tenant(
+        self, tenant_id: UUID, name: str, status: str = "active"
+    ) -> dict[str, Any]:
         await self._s.execute(
             text("INSERT INTO tenants (tenant_id, name, status) VALUES (:tid, :name, :status)"),
             {"tid": tenant_id, "name": name, "status": status},
@@ -102,7 +106,12 @@ class PostgresStorageSession:
             ),
             {"fid": fleet_id, "tid": tenant_id, "name": name, "env": environment},
         )
-        return {"fleet_id": fleet_id, "tenant_id": tenant_id, "name": name, "environment": environment}
+        return {
+            "fleet_id": fleet_id,
+            "tenant_id": tenant_id,
+            "name": name,
+            "environment": environment,
+        }
 
     async def get_agent_by_id(self, agent_id: str) -> dict[str, Any] | None:
         res = await self._s.execute(
@@ -157,7 +166,9 @@ class PostgresStorageSession:
         return dict(row._mapping) if row else None
 
     async def get_scopes_map(self, tenant_id: UUID) -> dict[str, dict[str, Any]]:
-        res = await self._s.execute(text("SELECT * FROM scopes WHERE tenant_id = :tid"), {"tid": tenant_id})
+        res = await self._s.execute(
+            text("SELECT * FROM scopes WHERE tenant_id = :tid"), {"tid": tenant_id}
+        )
         return {row._mapping["name"]: dict(row._mapping) for row in res.fetchall()}
 
     async def create_scope(self, scope: dict[str, Any]) -> dict[str, Any]:
@@ -193,7 +204,9 @@ class PostgresStorageSession:
 
     async def upsert_policy(self, policy: dict[str, Any]) -> dict[str, Any]:
         await self._s.execute(
-            text("UPDATE policies SET is_active = FALSE WHERE tenant_id = :tid AND policy_type = :ptype"),
+            text(
+                "UPDATE policies SET is_active = FALSE WHERE tenant_id = :tid AND policy_type = :ptype"
+            ),
             {"tid": policy["tenant_id"], "ptype": policy["policy_type"]},
         )
         await self._s.execute(
@@ -219,7 +232,9 @@ class PostgresStorageSession:
         lock_id = int.from_bytes(digest[:8], "big", signed=True)
         await self._s.execute(text("SELECT pg_advisory_xact_lock(:lid)"), {"lid": lock_id})
 
-    async def get_idempotency(self, tenant_id: UUID, agent_id: str, key: str) -> dict[str, Any] | None:
+    async def get_idempotency(
+        self, tenant_id: UUID, agent_id: str, key: str
+    ) -> dict[str, Any] | None:
         res = await self._s.execute(
             text(
                 "SELECT request_hash, response_payload FROM idempotency_keys "
@@ -231,7 +246,12 @@ class PostgresStorageSession:
         return dict(row._mapping) if row else None
 
     async def save_idempotency(
-        self, tenant_id: UUID, agent_id: str, key: str, request_hash: str, response_payload: dict[str, Any]
+        self,
+        tenant_id: UUID,
+        agent_id: str,
+        key: str,
+        request_hash: str,
+        response_payload: dict[str, Any],
     ) -> None:
         await self._s.execute(
             text(
@@ -241,10 +261,18 @@ class PostgresStorageSession:
                 ON CONFLICT DO NOTHING
                 """
             ),
-            {"tid": tenant_id, "aid": agent_id, "k": key, "rh": request_hash, "rp": json.dumps(response_payload)},
+            {
+                "tid": tenant_id,
+                "aid": agent_id,
+                "k": key,
+                "rh": request_hash,
+                "rp": json.dumps(response_payload),
+            },
         )
 
-    async def find_active_facts_for_key(self, tenant_id: UUID, logical_key: str) -> list[FactRecord]:
+    async def find_active_facts_for_key(
+        self, tenant_id: UUID, logical_key: str
+    ) -> list[FactRecord]:
         res = await self._s.execute(
             text(
                 """
@@ -265,7 +293,9 @@ class PostgresStorageSession:
 
     async def get_max_version(self, tenant_id: UUID, logical_key: str) -> int:
         res = await self._s.execute(
-            text("SELECT COALESCE(MAX(version), 0) FROM memory_facts WHERE tenant_id = :tid AND logical_key = :lk"),
+            text(
+                "SELECT COALESCE(MAX(version), 0) FROM memory_facts WHERE tenant_id = :tid AND logical_key = :lk"
+            ),
             {"tid": tenant_id, "lk": logical_key},
         )
         return int(res.scalar_one())
@@ -297,7 +327,12 @@ class PostgresStorageSession:
         return rec
 
     async def close_system_version(
-        self, tenant_id: UUID, fact_id: UUID, system_to: datetime, new_status: FactStatus, valid_to: datetime | None = None
+        self,
+        tenant_id: UUID,
+        fact_id: UUID,
+        system_to: datetime,
+        new_status: FactStatus,
+        valid_to: datetime | None = None,
     ) -> None:
         await self._s.execute(
             text(
@@ -309,10 +344,18 @@ class PostgresStorageSession:
                 WHERE tenant_id = :tid AND fact_id = :fid
                 """
             ),
-            {"sys_to": system_to, "st": new_status.value, "vto": valid_to, "tid": tenant_id, "fid": fact_id},
+            {
+                "sys_to": system_to,
+                "st": new_status.value,
+                "vto": valid_to,
+                "tid": tenant_id,
+                "fid": fact_id,
+            },
         )
 
-    async def update_fact_status(self, tenant_id: UUID, fact_id: UUID, new_status: FactStatus) -> None:
+    async def update_fact_status(
+        self, tenant_id: UUID, fact_id: UUID, new_status: FactStatus
+    ) -> None:
         await self._s.execute(
             text("UPDATE memory_facts SET status = :st WHERE tenant_id = :tid AND fact_id = :fid"),
             {"st": new_status.value, "tid": tenant_id, "fid": fact_id},
@@ -424,7 +467,11 @@ class PostgresStorageSession:
 
         where_sql = " AND ".join(filters)
 
-        if mode in ("semantic", "hybrid") and query_embedding is not None and recorded_as_of is None:
+        if (
+            mode in ("semantic", "hybrid")
+            and query_embedding is not None
+            and recorded_as_of is None
+        ):
             params["qvec"] = _vector_literal(query_embedding)
             params["qtext"] = query_text
             sql = f"""
@@ -453,7 +500,9 @@ class PostgresStorageSession:
             if query_text:
                 params["qtext"] = query_text
                 params["qlike"] = f"%{query_text}%"
-                filters.append("(f.canonical_text ILIKE :qlike OR f.subject_key ILIKE :qlike OR f.predicate ILIKE :qlike)")
+                filters.append(
+                    "(f.canonical_text ILIKE :qlike OR f.subject_key ILIKE :qlike OR f.predicate ILIKE :qlike)"
+                )
                 where_sql = " AND ".join(filters)
                 score_expr = "ts_rank(f.search_tsv, plainto_tsquery('english', :qtext))"
             sql = f"""
@@ -499,7 +548,13 @@ class PostgresStorageSession:
                 ON CONFLICT DO NOTHING
                 """
             ),
-            {"eid": uuid4(), "tid": tenant_id, "pid": parent_fact_id, "cid": child_fact_id, "rtype": relation_type},
+            {
+                "eid": uuid4(),
+                "tid": tenant_id,
+                "pid": parent_fact_id,
+                "cid": child_fact_id,
+                "rtype": relation_type,
+            },
         )
 
     async def find_seed_facts_for_quarantine(
@@ -531,7 +586,9 @@ class PostgresStorageSession:
         )
         return [_row_to_fact(r) for r in res.fetchall()]
 
-    async def find_descendant_fact_ids(self, tenant_id: UUID, seed_fact_ids: list[UUID]) -> list[UUID]:
+    async def find_descendant_fact_ids(
+        self, tenant_id: UUID, seed_fact_ids: list[UUID]
+    ) -> list[UUID]:
         if not seed_fact_ids:
             return []
         res = await self._s.execute(
@@ -589,7 +646,13 @@ class PostgresStorageSession:
         return dict(row._mapping) if row else None
 
     async def update_quarantine_case(
-        self, tenant_id: UUID, case_id: UUID, *, status: str, approved_by: str | None = None, executed_at: datetime | None = None
+        self,
+        tenant_id: UUID,
+        case_id: UUID,
+        *,
+        status: str,
+        approved_by: str | None = None,
+        executed_at: datetime | None = None,
     ) -> None:
         await self._s.execute(
             text(
@@ -655,7 +718,9 @@ class PostgresStorageSession:
 
     async def mark_outbox_processed(self, outbox_id: UUID) -> None:
         await self._s.execute(
-            text("UPDATE outbox_events SET status = 'processed', processed_at = NOW() WHERE outbox_id = :oid"),
+            text(
+                "UPDATE outbox_events SET status = 'processed', processed_at = NOW() WHERE outbox_id = :oid"
+            ),
             {"oid": outbox_id},
         )
 
@@ -736,7 +801,11 @@ class PostgresStorageSession:
         )
 
     async def query_audit_receipts(
-        self, tenant_id: UUID, actor_agent_id: str | None = None, operation: str | None = None, limit: int = 50
+        self,
+        tenant_id: UUID,
+        actor_agent_id: str | None = None,
+        operation: str | None = None,
+        limit: int = 50,
     ) -> list[AuditReceiptRecord]:
         filters = ["tenant_id = :tid"]
         params: dict[str, Any] = {"tid": tenant_id, "lim": limit}
@@ -747,7 +816,9 @@ class PostgresStorageSession:
             filters.append("operation = :op")
             params["op"] = operation
         res = await self._s.execute(
-            text(f"SELECT * FROM audit_receipts WHERE {' AND '.join(filters)} ORDER BY seq_no ASC LIMIT :lim"),
+            text(
+                f"SELECT * FROM audit_receipts WHERE {' AND '.join(filters)} ORDER BY seq_no ASC LIMIT :lim"
+            ),
             params,
         )
         return [
@@ -781,12 +852,20 @@ class PostgresStorageSession:
                 SET status = EXCLUDED.status, embedding = EXCLUDED.embedding, updated_at = NOW()
                 """
             ),
-            {"fid": fact_id, "tid": tenant_id, "sid": scope_id, "st": status, "vec": _vector_literal(embedding)},
+            {
+                "fid": fact_id,
+                "tid": tenant_id,
+                "sid": scope_id,
+                "st": status,
+                "vec": _vector_literal(embedding),
+            },
         )
 
     async def update_embedding_status(self, fact_id: UUID, status: str) -> None:
         await self._s.execute(
-            text("UPDATE fact_embeddings SET status = :st, updated_at = NOW() WHERE fact_id = :fid"),
+            text(
+                "UPDATE fact_embeddings SET status = :st, updated_at = NOW() WHERE fact_id = :fid"
+            ),
             {"st": status, "fid": fact_id},
         )
 

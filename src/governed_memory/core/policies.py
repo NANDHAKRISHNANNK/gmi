@@ -13,7 +13,9 @@ from uuid import UUID
 from governed_memory.core.exceptions import PolicyExpiredError
 
 
-def canonical_policy_bytes(tenant_id: UUID, version: int, policy_type: str, rules: dict[str, Any]) -> bytes:
+def canonical_policy_bytes(
+    tenant_id: UUID, version: int, policy_type: str, rules: dict[str, Any]
+) -> bytes:
     """Produce deterministic canonical JSON bytes for HMAC/signature verification."""
     payload = {
         "tenant_id": str(tenant_id),
@@ -75,7 +77,9 @@ class PolicyRecord:
 class LocalPolicyCache:
     """In-memory policy cache with explicit TTL and fail-closed outage semantics."""
 
-    def __init__(self, *, signing_key: str, fail_closed: bool = True, ttl_seconds: int = 300) -> None:
+    def __init__(
+        self, *, signing_key: str, fail_closed: bool = True, ttl_seconds: int = 300
+    ) -> None:
         self._signing_key = signing_key
         self._fail_closed = fail_closed
         self._ttl = timedelta(seconds=ttl_seconds)
@@ -94,14 +98,20 @@ class LocalPolicyCache:
             raise PolicyExpiredError(f"Invalid signature on policy {policy.policy_id}")
         self._entries[(policy.tenant_id, policy.policy_type)] = (policy, ref + self._ttl)
 
-    def get(self, tenant_id: UUID, policy_type: str, *, now: datetime | None = None) -> PolicyRecord | None:
+    def get(
+        self, tenant_id: UUID, policy_type: str, *, now: datetime | None = None
+    ) -> PolicyRecord | None:
         ref = now or datetime.now(UTC)
         item = self._entries.get((tenant_id, policy_type))
         if item is None:
             return None
         policy, cache_until = item
         if policy.expires_at is not None:
-            exp = policy.expires_at if policy.expires_at.tzinfo else policy.expires_at.replace(tzinfo=UTC)
+            exp = (
+                policy.expires_at
+                if policy.expires_at.tzinfo
+                else policy.expires_at.replace(tzinfo=UTC)
+            )
             if ref >= exp and self._fail_closed:
                 raise PolicyExpiredError(
                     f"Policy {policy.policy_id} ({policy_type}) expired at {exp.isoformat()}; failing closed"

@@ -33,7 +33,9 @@ async def test_low_trust_high_confidence_cannot_override_authoritative_fact(gmi_
         CommitRequest(
             scope="billing",
             memory_type=MemoryDomain.ENTERPRISE,
-            fact=FactInput(subject="CUST_9", predicate="status", value="active", confidence_score=0.95),
+            fact=FactInput(
+                subject="CUST_9", predicate="status", value="active", confidence_score=0.95
+            ),
             provenance=ProvenanceInput(source="billing_service", source_id="auth-1"),
         ),
         billing,
@@ -44,7 +46,9 @@ async def test_low_trust_high_confidence_cannot_override_authoritative_fact(gmi_
         CommitRequest(
             scope="billing",
             memory_type=MemoryDomain.ENTERPRISE,
-            fact=FactInput(subject="CUST_9", predicate="status", value="closed", confidence_score=1.0),
+            fact=FactInput(
+                subject="CUST_9", predicate="status", value="closed", confidence_score=1.0
+            ),
             provenance=ProvenanceInput(source="research_agent", source_id="guess-1"),
         ),
         research,
@@ -126,7 +130,9 @@ async def test_quarantine_stale_plan_rejected_and_vector_excluded(gmi_env) -> No
         ),
         admin,
     )
-    await gmi_env.service.approve(ApprovalRequest(case_id=preview.case_id, plan_hash=preview.plan_hash), admin)
+    await gmi_env.service.approve(
+        ApprovalRequest(case_id=preview.case_id, plan_hash=preview.plan_hash), admin
+    )
 
     # Mutate underlying state before executing -> stale plan must be rejected!
     await gmi_env.service.commit(
@@ -150,7 +156,9 @@ async def test_quarantine_stale_plan_rejected_and_vector_excluded(gmi_env) -> No
         ),
         admin,
     )
-    await gmi_env.service.approve(ApprovalRequest(case_id=preview2.case_id, plan_hash=preview2.plan_hash), admin)
+    await gmi_env.service.approve(
+        ApprovalRequest(case_id=preview2.case_id, plan_hash=preview2.plan_hash), admin
+    )
     await gmi_env.service.quarantine(
         QuarantineExecuteRequest(case_id=preview2.case_id, plan_hash=preview2.plan_hash), admin
     )

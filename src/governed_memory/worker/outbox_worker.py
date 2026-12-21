@@ -1,4 +1,5 @@
 """Transactional Outbox Worker synchronizing canonical PostgreSQL state to pgvector."""
+
 from __future__ import annotations
 
 import asyncio
@@ -52,7 +53,10 @@ class OutboxWorker:
                         processed += 1
                         continue
 
-                    if ev["event_type"] in ("FACT_UPSERTED", "FACT_RECOVERED") and canonical.status.value == "active":
+                    if (
+                        ev["event_type"] in ("FACT_UPSERTED", "FACT_RECOVERED")
+                        and canonical.status.value == "active"
+                    ):
                         vec = await self._embedder.embed_text(canonical.canonical_text)
                         await session.upsert_fact_embedding(
                             fact_id=canonical.fact_id,
@@ -62,14 +66,16 @@ class OutboxWorker:
                             embedding=vec,
                         )
                     else:
-                        await session.update_embedding_status(canonical.fact_id, canonical.status.value)
+                        await session.update_embedding_status(
+                            canonical.fact_id, canonical.status.value
+                        )
 
                     await session.mark_outbox_processed(outbox_id)
                     processed += 1
             except Exception as exc:
                 attempts = int(ev.get("attempts", 1))
                 dead_letter = attempts >= self._max_attempts
-                backoff = min(60, 2 ** attempts)
+                backoff = min(60, 2**attempts)
                 next_retry = datetime.now(UTC) + timedelta(seconds=backoff)
                 async with self._storage.transaction() as session:
                     await session.mark_outbox_failed(
@@ -92,7 +98,11 @@ async def _main() -> None:
     settings = get_settings()
     storage = PostgresStorageBackend(settings.database_url)
     embedder: EmbeddingProvider
-    if settings.embedding_provider == "openai_compatible" and settings.embedding_api_url and settings.embedding_api_key:
+    if (
+        settings.embedding_provider == "openai_compatible"
+        and settings.embedding_api_url
+        and settings.embedding_api_key
+    ):
         embedder = OpenAICompatibleEmbedder(
             api_url=settings.embedding_api_url,
             api_key=settings.embedding_api_key,
@@ -106,7 +116,9 @@ async def _main() -> None:
         )
     else:
         embedder = DeterministicHashEmbedder(dim=settings.embedding_dim)
-    worker = OutboxWorker(storage=storage, embedder=embedder, max_attempts=settings.outbox_max_attempts)
+    worker = OutboxWorker(
+        storage=storage, embedder=embedder, max_attempts=settings.outbox_max_attempts
+    )
     try:
         await worker.run_forever(settings.outbox_poll_interval_seconds)
     finally:

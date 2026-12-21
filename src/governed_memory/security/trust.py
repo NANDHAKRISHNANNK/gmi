@@ -56,12 +56,22 @@ class TrustEvaluationEngine:
         # Effective source authority combines source classification and agent trust_level
         # Confidence score is explicitly NOT used to elevate authority.
         source_auth = int(source_map.get(provenance.source, min(identity.trust_level, 25)))
-        effective_trust = min(source_auth, identity.trust_level) if memory_type == MemoryDomain.ENTERPRISE else identity.trust_level
+        effective_trust = (
+            min(source_auth, identity.trust_level)
+            if memory_type == MemoryDomain.ENTERPRISE
+            else identity.trust_level
+        )
 
         if memory_type == MemoryDomain.AGENT:
             if identity.trust_level <= 0:
-                return TrustDecision(outcome="reject", source_authority=source_auth, reason="Zero-trust agent rejected")
-            return TrustDecision(outcome="admit_active", source_authority=source_auth, reason="Agent memory admitted")
+                return TrustDecision(
+                    outcome="reject",
+                    source_authority=source_auth,
+                    reason="Zero-trust agent rejected",
+                )
+            return TrustDecision(
+                outcome="admit_active", source_authority=source_auth, reason="Agent memory admitted"
+            )
 
         # Enterprise memory requires meeting scope's min_trust_for_active
         if effective_trust >= scope_min_trust:

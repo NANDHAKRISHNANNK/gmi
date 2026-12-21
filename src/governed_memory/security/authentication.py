@@ -69,7 +69,9 @@ class AuthenticationEngine:
             if not agent_id:
                 raise AuthenticationError("JWT missing subject/agent_id claim")
             agent = await self._repo.get_agent_by_id(str(agent_id))
-            if agent and str(agent["tenant_id"]) != str(claims.get("tenant_id", agent["tenant_id"])):
+            if agent and str(agent["tenant_id"]) != str(
+                claims.get("tenant_id", agent["tenant_id"])
+            ):
                 raise AuthenticationError("JWT tenant claim mismatch")
         elif api_key and self._auth_mode in ("hybrid", "api_key"):
             auth_method = "api_key"

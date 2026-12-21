@@ -26,7 +26,9 @@ from governed_memory.core.models import (
 )
 
 
-def create_mcp_server(service: GovernanceService, *, default_api_key: str | None = None) -> MCPServer:
+def create_mcp_server(
+    service: GovernanceService, *, default_api_key: str | None = None
+) -> MCPServer:
     """Create an MCP server whose tools call the exact same GovernanceService as REST."""
     mcp = MCPServer("governed-memory")
     gateway = UniversalGateway(service)

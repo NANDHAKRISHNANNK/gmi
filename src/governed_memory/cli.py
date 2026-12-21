@@ -1,4 +1,5 @@
 """Command-line entrypoint for the Governed Memory Infrastructure API server."""
+
 from __future__ import annotations
 
 import uvicorn

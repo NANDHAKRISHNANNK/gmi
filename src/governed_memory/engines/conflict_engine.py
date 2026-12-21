@@ -38,13 +38,17 @@ class ConflictEngine:
             if intervals_overlap(incoming_valid_from, incoming_valid_to, f.valid_from, f.valid_to)
         ]
         if not overlapping:
-            return ConflictDecision(action="commit_active", new_status=FactStatus.ACTIVE, reason="no_overlap")
+            return ConflictDecision(
+                action="commit_active", new_status=FactStatus.ACTIVE, reason="no_overlap"
+            )
 
         # Check if exact same value already exists
         contradictions = [f for f in overlapping if f.value != incoming_value]
         if not contradictions:
             if strategy == ConflictStrategy.COEXIST:
-                return ConflictDecision(action="coexist", new_status=FactStatus.ACTIVE, reason="identical_coexist")
+                return ConflictDecision(
+                    action="coexist", new_status=FactStatus.ACTIVE, reason="identical_coexist"
+                )
             return ConflictDecision(
                 action="supersede_existing",
                 new_status=FactStatus.ACTIVE,
@@ -53,7 +57,9 @@ class ConflictEngine:
             )
 
         if strategy == ConflictStrategy.COEXIST:
-            return ConflictDecision(action="coexist", new_status=FactStatus.ACTIVE, reason="policy_coexist")
+            return ConflictDecision(
+                action="coexist", new_status=FactStatus.ACTIVE, reason="policy_coexist"
+            )
 
         if strategy == ConflictStrategy.REJECT:
             return ConflictDecision(

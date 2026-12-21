@@ -72,6 +72,9 @@ async def test_postgres_pgvector_end_to_end_and_audit_trigger() -> None:
         assert isinstance(svc.storage, PostgresStorageBackend)
         with pytest.raises(Exception):
             async with svc.storage.transaction() as session:
-                await session._s.execute(text("UPDATE audit_receipts SET decision = 'tampered' WHERE tenant_id = :tid"), {"tid": tid})
+                await session._s.execute(
+                    text("UPDATE audit_receipts SET decision = 'tampered' WHERE tenant_id = :tid"),
+                    {"tid": tid},
+                )
     finally:
         await svc.storage.close()

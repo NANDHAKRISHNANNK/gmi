@@ -96,11 +96,15 @@ class MemoryClient:
     def history(self, fact_id: UUID | str) -> dict[str, Any]:
         return self._raise_or_json(self._client.get(f"/v1/memory/{fact_id}/history"))
 
-    def quarantine_preview(self, *, target_type: str, target_id: str, reason: str) -> dict[str, Any]:
+    def quarantine_preview(
+        self, *, target_type: str, target_id: str, reason: str
+    ) -> dict[str, Any]:
         payload = {"target": {"type": target_type, "id": target_id}, "reason": reason}
         return self._raise_or_json(self._client.post("/v1/memory/quarantine/preview", json=payload))
 
-    def approve(self, *, case_id: UUID | str, plan_hash: str, approved: bool = True) -> dict[str, Any]:
+    def approve(
+        self, *, case_id: UUID | str, plan_hash: str, approved: bool = True
+    ) -> dict[str, Any]:
         payload = {"case_id": str(case_id), "plan_hash": plan_hash, "approved": approved}
         return self._raise_or_json(self._client.post("/v1/memory/approve", json=payload))
 
