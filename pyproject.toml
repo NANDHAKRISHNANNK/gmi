@@ -44,8 +44,15 @@ testpaths = ["tests"]
 pythonpath = ["src", "."]
 
 [project.scripts]
-gmi = governed_memory.api.rest.create_app
+gmi = "governed_memory.cli:main"
 
 [tool.ruff]
 line-length = 100
 target-version = "py313"
+
+[tool.ruff.lint]
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/governed_memory/worker/outbox_worker.py" = ["BLE001"]
+"tests/**/*.py" = ["B017"]

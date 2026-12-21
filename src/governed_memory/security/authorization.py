@@ -138,12 +138,14 @@ class AuthorizationEngine:
         if identity.attributes.get("environment") in denied_envs:
             raise AuthorizationError("ABAC environment denied")
 
-        if action == "memory:commit" and scope_meta.get("memory_domain") == "enterprise":
-            if abac_policy.get("require_verified_enterprise_writer", False) and not identity.attributes.get(
-                "enterprise_writer", False
-            ):
-                if "admin" not in identity.roles:
-                    raise AuthorizationError("ABAC policy requires enterprise_writer attribute")
+        if (
+            action == "memory:commit"
+            and scope_meta.get("memory_domain") == "enterprise"
+            and abac_policy.get("require_verified_enterprise_writer", False)
+            and not identity.attributes.get("enterprise_writer", False)
+            and "admin" not in identity.roles
+        ):
+            raise AuthorizationError("ABAC policy requires enterprise_writer attribute")
 
     def apply_field_masking(
         self,

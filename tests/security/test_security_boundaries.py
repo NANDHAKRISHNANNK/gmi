@@ -8,13 +8,6 @@ import jwt
 import pytest
 
 from governed_memory.core.exceptions import AuthorizationError, PolicyExpiredError
-from governed_memory.core.models import (
-    CommitRequest,
-    FactInput,
-    MemoryDomain,
-    ProvenanceInput,
-    QueryRequest,
-)
 
 
 async def test_cross_tenant_isolation(gmi_env) -> None:

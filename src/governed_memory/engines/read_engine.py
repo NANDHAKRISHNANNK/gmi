@@ -136,9 +136,12 @@ class ReadEngine:
                 abac_policy=abac_pol["rules"] if abac_pol else None,
             )
 
-            if fact.status in (FactStatus.QUARANTINED, FactStatus.REVOKED, FactStatus.REJECTED):
-                if "admin" not in identity.roles and "auditor" not in identity.roles:
-                    raise NotFoundError(f"Fact {fact_id} is not available")
+            if (
+                fact.status in (FactStatus.QUARANTINED, FactStatus.REVOKED, FactStatus.REJECTED)
+                and "admin" not in identity.roles
+                and "auditor" not in identity.roles
+            ):
+                raise NotFoundError(f"Fact {fact_id} is not available")
 
             masked = self._authz.apply_field_masking(
                 fact, identity, masking_pol["rules"] if masking_pol else None

@@ -11,10 +11,21 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 from governed_memory.core.events import compute_audit_hash
-from governed_memory.core.models import AuditReceiptRecord, FactRecord, FactStatus, MemoryDomain, ProvenanceRecord
+from governed_memory.core.models import (
+    AuditReceiptRecord,
+    FactRecord,
+    FactStatus,
+    MemoryDomain,
+    ProvenanceRecord,
+)
 
 
 def _vector_literal(vec: list[float]) -> str:
@@ -204,7 +215,7 @@ class PostgresStorageSession:
         return policy
 
     async def acquire_logical_key_lock(self, tenant_id: UUID, logical_key: str) -> None:
-        digest = hashlib.sha256(f"{tenant_id}:{logical_key}".encode("utf-8")).digest()
+        digest = hashlib.sha256(f"{tenant_id}:{logical_key}".encode()).digest()
         lock_id = int.from_bytes(digest[:8], "big", signed=True)
         await self._s.execute(text("SELECT pg_advisory_xact_lock(:lid)"), {"lid": lock_id})
 
@@ -789,9 +800,8 @@ class PostgresStorageBackend:
 
     @asynccontextmanager
     async def transaction(self) -> AsyncIterator[PostgresStorageSession]:
-        async with self._session_factory() as session:
-            async with session.begin():
-                yield PostgresStorageSession(session)
+        async with self._session_factory() as session, session.begin():
+            yield PostgresStorageSession(session)
 
     @asynccontextmanager
     async def readonly(self) -> AsyncIterator[PostgresStorageSession]:
