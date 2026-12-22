@@ -27,6 +27,19 @@ services:
     volumes:
       - gmi_minio:/data
 
+  gmi-migrate:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    command: ["uv", "run", "alembic", "upgrade", "head"]
+    environment:
+      GMI_DATABASE_URL: postgresql+asyncpg://gmi:gmi@postgres:5432/gmi
+      GMI_STORAGE_BACKEND: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
   gmi-api:
     build:
       context: .
@@ -37,11 +50,28 @@ services:
       GMI_JWT_SECRET: change-me-in-production-32bytes-min
       GMI_POLICY_SIGNING_KEY: change-me-policy-signing-key-32bytes
       GMI_OBJECT_STORE_DIR: /data/objects
+      GMI_EMBEDDING_PROVIDER: deterministic
     ports:
       - "8000:8000"
+    volumes:
+      - gmi_objects:/data/objects
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import sys, urllib.request; req = urllib.request.Request('http://localhost:8000/healthz'); sys.exit(0 if urllib.request.urlopen(req, timeout=3).status == 200 else 1)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
     depends_on:
       postgres:
         condition: service_healthy
+      gmi-migrate:
+        condition: service_completed_successfully
 
   gmi-worker:
     build:
@@ -51,10 +81,18 @@ services:
     environment:
       GMI_DATABASE_URL: postgresql+asyncpg://gmi:gmi@postgres:5432/gmi
       GMI_STORAGE_BACKEND: postgres
+      GMI_OBJECT_STORE_DIR: /data/objects
+      GMI_EMBEDDING_PROVIDER: deterministic
+    volumes:
+      - gmi_objects:/data/objects
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
+      gmi-migrate:
+        condition: service_completed_successfully
 
 volumes:
   gmi_pgdata:
   gmi_minio:
+  gmi_objects:

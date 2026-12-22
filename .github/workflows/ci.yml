@@ -30,3 +30,37 @@ jobs:
 
       - name: Run tests
         run: uv run pytest tests/unit tests/temporal tests/security tests/adversarial -q
+
+  docker-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate compose file
+        run: docker compose config -q
+
+      - name: Build images
+        run: docker compose build
+
+      - name: Start stack
+        run: docker compose up -d
+
+      - name: Wait for API healthz
+        run: |
+          for i in $(seq 1 30); do
+            body=$(curl -fsS http://localhost:8000/healthz || true)
+            if echo "$body" | grep -q '"status":"ok"'; then
+              echo "healthz: $body"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "API did not become healthy in time"
+          docker compose ps
+          docker compose logs
+          exit 1
+
+      - name: Tear down stack
+        if: always()
+        run: docker compose down -v

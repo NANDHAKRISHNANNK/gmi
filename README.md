@@ -19,10 +19,21 @@ uv pip install -e .
 uv run gmi         # starts the API server (or run `python -m governed_memory.api.rest:create_app` for dev)
 ```
 
-Docker Compose (postgres + minio + gmi‑api + gmi‑worker):
+Docker Compose (postgres + minio + gmi‑migrate + gmi‑api + gmi‑worker):
 ```bash
-docker compose up -d
+docker compose up -d --build                 # builds image, runs migrations, starts all services
+docker compose ps                            # gmi-api should report "healthy"
+curl http://localhost:8000/healthz           # -> {"status":"ok","backend":"postgres"}
+docker compose logs -f gmi-api               # follow API logs
+docker compose down -v                       # stop and remove volumes
 ```
+Migrations run automatically via the one-shot `gmi-migrate` service (`alembic upgrade head`)
+before `gmi-api` and `gmi-worker` start. To run them manually:
+```bash
+docker compose run --rm gmi-migrate
+```
+The compose stack uses `GMI_EMBEDDING_PROVIDER=deterministic` so it works offline without
+downloading embedding models; override env vars in `docker-compose.yml` for production use.
 
 ## Core flows
 1. **Commit** – `memory.commit` → idempotency → auth → trust → conflict → write engine
