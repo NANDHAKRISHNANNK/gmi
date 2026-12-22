@@ -45,6 +45,8 @@ pip install gmi-memory
 
 gmi migrate      # applies bundled Alembic migrations to GMI_DATABASE_URL (Postgres + pgvector)
 gmi              # starts the REST API on http://localhost:8000
+gmi --help       # list commands (serve, migrate)
+gmi --version    # print installed version
 ```
 
 Optional extras:
