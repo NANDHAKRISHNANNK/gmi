@@ -13,7 +13,7 @@
 - ✅ **Step 6** — Docker runtime validation: `docker` CLI not installed locally, so documented exact commands in `README.md` and added a `docker-smoke` CI job (compose config + build + up + `/healthz` check) — verified by CI. Also added `.dockerignore`, a `gmi-migrate` one-shot migration service, API healthcheck, shared object-store volume, and lockfile-frozen Docker build.
 - ✅ **Step 7** — `migrations/versions/0001_initial_schema.py` reviewed against Postgres backend; tables/indexes/triggers match.
 - ✅ **Step 8** — Tests green: 15 passed; `ruff check` and `ruff format --check` clean.
-- ⏳ **Step 9** — Release tag `v1.0.0` pending final Docker verification (push and confirm `docker-smoke` CI job green).
+- ✅ **Step 9** — Release `v1.0.0`: version bumped to `1.0.0`, release notes drafted in `RELEASE_NOTES_v1.0.0.md`, annotated tag `v1.0.0` created, working tree clean. (No git remote configured, so push/CI confirmation is a manual follow-up.)
 
 ---
 

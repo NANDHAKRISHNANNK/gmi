@@ -10,6 +10,7 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from opentelemetry import trace
 
+from governed_memory import __version__
 from governed_memory.api.gateway import UniversalGateway
 from governed_memory.api.service import GovernanceService
 from governed_memory.config import Settings, get_settings
@@ -40,7 +41,7 @@ def create_app(
         if service is None:
             await svc.storage.close()
 
-    app = FastAPI(title=cfg.app_name, version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title=cfg.app_name, version=__version__, lifespan=lifespan)
     app.state.service = svc
     app.state.gateway = gateway
 
