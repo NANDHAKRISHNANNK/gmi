@@ -1,7 +1,7 @@
 # GMI — Governed Memory Infrastructure
 
 [![CI](https://github.com/NANDHAKRISHNANNK/gmi/actions/workflows/ci.yml/badge.svg)](https://github.com/NANDHAKRISHNANNK/gmi/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/gmi.svg)](https://pypi.org/project/gmi/)
+[![PyPI](https://img.shields.io/pypi/v/gmi-memory.svg)](https://pypi.org/project/gmi-memory/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)](pyproject.toml)
 
@@ -40,8 +40,8 @@ Every fact stored in GMI gets:
 ### Install from PyPI
 
 ```bash
-pip install gmi
-# or: uv add gmi
+pip install gmi-memory
+# or: uv add gmi-memory
 
 gmi migrate      # applies bundled Alembic migrations to GMI_DATABASE_URL (Postgres + pgvector)
 gmi              # starts the REST API on http://localhost:8000
@@ -50,9 +50,11 @@ gmi              # starts the REST API on http://localhost:8000
 Optional extras:
 
 ```bash
-pip install "gmi[sentence-transformers]"   # local neural embeddings
-pip install "gmi[langgraph]"               # run the LangGraph example
+pip install "gmi-memory[sentence-transformers]"   # local neural embeddings
+pip install "gmi-memory[langgraph]"               # run the LangGraph example
 ```
+
+> The PyPI distribution is `gmi-memory`; the import package and CLI are both `gmi` (`import gmi`, `gmi migrate`, `gmi`).
 
 The default embedding provider is `deterministic` (zero-dependency, offline). No model download is required to start.
 

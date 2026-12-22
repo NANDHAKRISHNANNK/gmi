@@ -67,6 +67,12 @@ None — first stable release.
 First release — install with:
 
 ```bash
+pip install gmi-memory
+```
+
+Or for development:
+
+```bash
 uv sync --all-extras
 uv run uvicorn gmi.api.rest:create_app --factory --host 0.0.0.0 --port 8000
 ```
