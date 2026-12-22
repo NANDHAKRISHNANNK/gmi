@@ -183,14 +183,14 @@ Postgres integration tests live in `tests/integration/` and run when `GMI_TEST_D
 
 ## Project status
 
-`v1.0.0` — core engines, REST + MCP + SDK, Postgres/pgvector backend, migrations, outbox worker, Docker Compose stack, and CI (lint, tests, Docker smoke test) are in place.
+`v1.0.1` — core engines, REST + MCP + SDK, Postgres/pgvector backend, migrations, outbox worker, Docker Compose stack, and CI (lint, tests, Docker smoke test) are in place. The PyPI distribution is `gmi-memory`; the import package and CLI are `gmi`.
 
 Known limitations:
 - Docker runtime is validated by the CI `docker-smoke` job.
 - Compose secrets are development placeholders — override them in production.
 - `sentence_transformers` embeddings require the optional extra and download a model on first use; the default `deterministic` provider works offline.
 
-See [RELEASE_NOTES_v1.0.0.md](RELEASE_NOTES_v1.0.0.md) for details.
+See [RELEASE_NOTES_v1.0.1.md](RELEASE_NOTES_v1.0.1.md) for the latest changes and [RELEASE_NOTES_v1.0.0.md](RELEASE_NOTES_v1.0.0.md) for the full feature release notes.
 
 ## Contributing & security
 

@@ -1,6 +1,6 @@
 [project]
 name = "gmi-memory"
-version = "1.0.0"
+version = "1.0.1"
 description = "GMI — Governed Memory Infrastructure: permissioned, bitemporal, traceable, and recoverable memory governance layer for AI agents"
 readme = "README.md"
 license = "MIT"
