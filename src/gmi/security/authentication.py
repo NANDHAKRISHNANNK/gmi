@@ -8,8 +8,8 @@ from uuid import UUID
 
 import jwt
 
-from governed_memory.core.exceptions import AuthenticationError, AuthorizationError
-from governed_memory.core.identity import VerifiedIdentity
+from gmi.core.exceptions import AuthenticationError, AuthorizationError
+from gmi.core.identity import VerifiedIdentity
 
 
 def hash_api_key(api_key: str) -> str:

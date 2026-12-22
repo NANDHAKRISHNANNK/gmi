@@ -5,9 +5,9 @@ from __future__ import annotations
 from copy import deepcopy
 from typing import Any
 
-from governed_memory.core.exceptions import AuthorizationError
-from governed_memory.core.identity import VerifiedIdentity
-from governed_memory.core.models import FactRecord
+from gmi.core.exceptions import AuthorizationError
+from gmi.core.identity import VerifiedIdentity
+from gmi.core.models import FactRecord
 
 DEFAULT_ROLE_PERMISSIONS: dict[str, set[str]] = {
     "admin": {

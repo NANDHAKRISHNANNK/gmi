@@ -7,16 +7,16 @@ import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from governed_memory.config import get_settings
-from governed_memory.storage.interfaces import EmbeddingProvider, StorageBackend
-from governed_memory.storage.postgres import PostgresStorageBackend
-from governed_memory.storage.vector import (
+from gmi.config import get_settings
+from gmi.storage.interfaces import EmbeddingProvider, StorageBackend
+from gmi.storage.postgres import PostgresStorageBackend
+from gmi.storage.vector import (
     DeterministicHashEmbedder,
     OpenAICompatibleEmbedder,
     SentenceTransformersEmbedder,
 )
 
-logger = logging.getLogger("governed_memory.outbox_worker")
+logger = logging.getLogger("gmi.outbox_worker")
 
 
 class OutboxWorker:

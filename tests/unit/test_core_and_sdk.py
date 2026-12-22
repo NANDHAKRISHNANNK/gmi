@@ -6,8 +6,8 @@ import json
 
 import httpx
 
-from governed_memory.api.mcp import create_mcp_server
-from governed_memory.core.models import (
+from gmi.api.mcp import create_mcp_server
+from gmi.core.models import (
     CommitRequest,
     ConflictStrategy,
     FactInput,
@@ -16,7 +16,7 @@ from governed_memory.core.models import (
     QueryRequest,
     RetrievalOptions,
 )
-from governed_memory.sdk.client import MemoryClient
+from gmi.sdk.client import MemoryClient
 
 
 class _TestClientTransport(httpx.BaseTransport):

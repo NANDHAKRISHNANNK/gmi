@@ -8,7 +8,7 @@ from datetime import datetime
 from typing import Any, Protocol
 from uuid import UUID
 
-from governed_memory.core.models import AuditReceiptRecord, FactRecord, FactStatus
+from gmi.core.models import AuditReceiptRecord, FactRecord, FactStatus
 
 
 class EmbeddingProvider(Protocol):

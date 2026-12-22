@@ -1,7 +1,7 @@
 [project]
-name = "governed-memory"
+name = "gmi"
 version = "1.0.0"
-description = "Governed Memory Infrastructure (GMI) — permissioned, bitemporal, traceable, and recoverable memory governance layer for AI agents"
+description = "GMI — Governed Memory Infrastructure: permissioned, bitemporal, traceable, and recoverable memory governance layer for AI agents"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -42,21 +42,21 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/NANDHAKRISHNANNK/governed-memory"
-Repository = "https://github.com/NANDHAKRISHNANNK/governed-memory"
-Issues = "https://github.com/NANDHAKRISHNANNK/governed-memory/issues"
-Changelog = "https://github.com/NANDHAKRISHNANNK/governed-memory/releases"
+Homepage = "https://github.com/NANDHAKRISHNANNK/gmi"
+Repository = "https://github.com/NANDHAKRISHNANNK/gmi"
+Issues = "https://github.com/NANDHAKRISHNANNK/gmi/issues"
+Changelog = "https://github.com/NANDHAKRISHNANNK/gmi/releases"
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/governed_memory"]
+packages = ["src/gmi"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"migrations" = "governed_memory/_migrations"
-"alembic.ini" = "governed_memory/_alembic.ini"
+"migrations" = "gmi/_migrations"
+"alembic.ini" = "gmi/_alembic.ini"
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
@@ -65,7 +65,7 @@ testpaths = ["tests"]
 pythonpath = ["src", "."]
 
 [project.scripts]
-gmi = "governed_memory.cli:main"
+gmi = "gmi.cli:main"
 
 [tool.ruff]
 line-length = 100
@@ -75,5 +75,5 @@ target-version = "py313"
 ignore = ["B008"]
 
 [tool.ruff.lint.per-file-ignores]
-"src/governed_memory/worker/outbox_worker.py" = ["BLE001"]
+"src/gmi/worker/outbox_worker.py" = ["BLE001"]
 "tests/**/*.py" = ["B017"]

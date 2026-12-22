@@ -1,7 +1,7 @@
-# Governed Memory Infrastructure (GMI)
+# GMI — Governed Memory Infrastructure
 
-[![CI](https://github.com/NANDHAKRISHNANNK/governed-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/NANDHAKRISHNANNK/governed-memory/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/governed-memory.svg)](https://pypi.org/project/governed-memory/)
+[![CI](https://github.com/NANDHAKRISHNANNK/gmi/actions/workflows/ci.yml/badge.svg)](https://github.com/NANDHAKRISHNANNK/gmi/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/gmi.svg)](https://pypi.org/project/gmi/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)](pyproject.toml)
 
@@ -40,8 +40,8 @@ Every fact stored in GMI gets:
 ### Install from PyPI
 
 ```bash
-pip install governed-memory
-# or: uv add governed-memory
+pip install gmi
+# or: uv add gmi
 
 gmi migrate      # applies bundled Alembic migrations to GMI_DATABASE_URL (Postgres + pgvector)
 gmi              # starts the REST API on http://localhost:8000
@@ -50,8 +50,8 @@ gmi              # starts the REST API on http://localhost:8000
 Optional extras:
 
 ```bash
-pip install "governed-memory[sentence-transformers]"   # local neural embeddings
-pip install "governed-memory[langgraph]"               # run the LangGraph example
+pip install "gmi[sentence-transformers]"   # local neural embeddings
+pip install "gmi[langgraph]"               # run the LangGraph example
 ```
 
 The default embedding provider is `deterministic` (zero-dependency, offline). No model download is required to start.
@@ -69,7 +69,7 @@ The demo walks through a multi-agent billing scenario: trusted writes, untrusted
 
 ```bash
 uv run gmi
-# or: uv run uvicorn governed_memory.api.rest:create_app --factory --host 0.0.0.0 --port 8000
+# or: uv run uvicorn gmi.api.rest:create_app --factory --host 0.0.0.0 --port 8000
 curl http://localhost:8000/healthz
 # {"status":"ok","backend":"postgres"}
 ```
@@ -101,7 +101,7 @@ The compose stack uses `GMI_EMBEDDING_PROVIDER=deterministic` so it starts offli
 ## Python SDK example
 
 ```python
-from governed_memory.sdk.client import MemoryClient
+from gmi.sdk.client import MemoryClient
 
 with MemoryClient(endpoint="http://localhost:8000", api_key="your-agent-key") as gmi:
     gmi.commit(
@@ -129,7 +129,7 @@ The SDK is a thin HTTP client — it never bypasses server-side governance.
 
 ### MCP server
 
-`governed_memory.api.mcp.create_mcp_server(service)` exposes the same eight governed tools over MCP (`memory_commit`, `memory_query`, `memory_get`, `memory_history`, `memory_quarantine_preview`, `memory_approve`, `memory_quarantine`, `memory_audit`), backed by the exact same `GovernanceService` as REST.
+`gmi.api.mcp.create_mcp_server(service)` exposes the same eight governed tools over MCP (`memory_commit`, `memory_query`, `memory_get`, `memory_history`, `memory_quarantine_preview`, `memory_approve`, `memory_quarantine`, `memory_audit`), backed by the exact same `GovernanceService` as REST.
 
 ### Architecture
 

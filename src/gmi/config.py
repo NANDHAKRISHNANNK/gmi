@@ -54,7 +54,7 @@ class Settings(BaseSettings):
 
     # Observability
     otel_enabled: bool = False
-    otel_service_name: str = "governed-memory-data-plane"
+    otel_service_name: str = "gmi-data-plane"
 
 
 @lru_cache(maxsize=1)

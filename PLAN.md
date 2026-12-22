@@ -7,7 +7,7 @@
 - ✅ **Step 0** — Initial commits `d7904e1`, `602b9e1`; repo hygiene done.
 - ✅ **Step 1** — `README.md` quickstart, core flows, testing instructions.
 - ✅ **Step 2** — `worker/outbox_worker.py` dead stubs removed; single canonical worker.
-- ✅ **Step 3** — CLI entrypoint added: `gmi = governed_memory.cli:main`.
+- ✅ **Step 3** — CLI entrypoint added: `gmi = gmi.cli:main`.
 - ✅ **Step 4** — CI workflow added: `.github/workflows/ci.yml` (ruff, format, pytest).
 - ✅ **Step 5** — `uv build` validated: wheel + sdist built successfully.
 - ✅ **Step 6** — Docker runtime validation: `docker` CLI not installed locally, so documented exact commands in `README.md` and added a `docker-smoke` CI job (compose config + build + up + `/healthz` check) — verified by CI. Also added `.dockerignore`, a `gmi-migrate` one-shot migration service, API healthcheck, shared object-store volume, and lockfile-frozen Docker build.
@@ -39,7 +39,7 @@
 |------|------|---------------------|
 | **3** | **CLI entrypoint (`gmi`)** | `main.py` becomes a real CLI (`typer`/`argparse` or `uv run gmi`) supporting `commit`, `query`, `healthz`; `pyproject.toml` `[project.scripts]` exposes `gmi`. |
 | **4** | **CI/CD workflow** | `.github/workflows/ci.yml`: install deps (`uv sync`), run `pytest`, run `ruff check`, run `ruff format --check`; passes on push/PR. |
-| **5** | **Packaging validation** | `uv build` / `uv pip build` produces wheel + sdist without errors; `python -c "import governed_memory"` works from clean build. |
+| **5** | **Packaging validation** | `uv build` / `uv pip build` produces wheel + sdist without errors; `python -c "import gmi"` works from clean build. |
 
 ### Phase 3 — Docker & Deployability
 | Step | Task | Acceptance Criteria |

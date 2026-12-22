@@ -18,8 +18,8 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from governed_memory.core.events import compute_audit_hash
-from governed_memory.core.models import (
+from gmi.core.events import compute_audit_hash
+from gmi.core.models import (
     AuditReceiptRecord,
     FactRecord,
     FactStatus,

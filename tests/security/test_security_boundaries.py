@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 import jwt
 import pytest
 
-from governed_memory.core.exceptions import AuthorizationError, PolicyExpiredError
+from gmi.core.exceptions import AuthorizationError, PolicyExpiredError
 
 
 async def test_cross_tenant_isolation(gmi_env) -> None:

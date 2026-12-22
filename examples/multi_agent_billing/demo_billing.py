@@ -5,10 +5,10 @@ from __future__ import annotations
 import asyncio
 from uuid import uuid4
 
-from governed_memory.api.service import GovernanceService
-from governed_memory.config import Settings
-from governed_memory.core.exceptions import ConflictRejectedError
-from governed_memory.core.models import (
+from gmi.api.service import GovernanceService
+from gmi.config import Settings
+from gmi.core.exceptions import ConflictRejectedError
+from gmi.core.models import (
     ApprovalRequest,
     AuditQueryRequest,
     CommitRequest,

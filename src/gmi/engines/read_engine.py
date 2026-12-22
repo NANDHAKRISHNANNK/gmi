@@ -4,18 +4,18 @@ from __future__ import annotations
 
 from uuid import UUID, uuid4
 
-from governed_memory.core.exceptions import AuthorizationError, NotFoundError
-from governed_memory.core.identity import VerifiedIdentity
-from governed_memory.core.models import (
+from gmi.core.exceptions import AuthorizationError, NotFoundError
+from gmi.core.identity import VerifiedIdentity
+from gmi.core.models import (
     FactHistoryResult,
     FactRecord,
     FactStatus,
     QueryRequest,
     QueryResult,
 )
-from governed_memory.core.provenance import compute_logical_key
-from governed_memory.security.authorization import AuthorizationEngine
-from governed_memory.storage.interfaces import EmbeddingProvider, StorageBackend
+from gmi.core.provenance import compute_logical_key
+from gmi.security.authorization import AuthorizationEngine
+from gmi.storage.interfaces import EmbeddingProvider, StorageBackend
 
 
 class ReadEngine:

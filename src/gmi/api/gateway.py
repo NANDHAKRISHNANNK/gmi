@@ -6,9 +6,9 @@ import time
 from collections import defaultdict, deque
 from uuid import uuid4
 
-from governed_memory.api.service import GovernanceService
-from governed_memory.core.exceptions import RateLimitExceededError
-from governed_memory.core.identity import VerifiedIdentity
+from gmi.api.service import GovernanceService
+from gmi.core.exceptions import RateLimitExceededError
+from gmi.core.identity import VerifiedIdentity
 
 
 class SlidingWindowRateLimiter:

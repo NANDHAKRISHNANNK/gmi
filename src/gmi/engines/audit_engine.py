@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from uuid import UUID
 
-from governed_memory.core.events import compute_audit_hash
-from governed_memory.core.identity import VerifiedIdentity
-from governed_memory.core.models import AuditQueryRequest, AuditReceiptRecord
-from governed_memory.security.authorization import AuthorizationEngine
-from governed_memory.storage.interfaces import StorageBackend
+from gmi.core.events import compute_audit_hash
+from gmi.core.identity import VerifiedIdentity
+from gmi.core.models import AuditQueryRequest, AuditReceiptRecord
+from gmi.security.authorization import AuthorizationEngine
+from gmi.storage.interfaces import StorageBackend
 
 
 class AuditEngine:

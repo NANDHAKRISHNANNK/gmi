@@ -8,9 +8,9 @@ from uuid import uuid4
 import pytest
 from sqlalchemy import text
 
-from governed_memory.api.service import GovernanceService
-from governed_memory.config import Settings
-from governed_memory.core.models import (
+from gmi.api.service import GovernanceService
+from gmi.config import Settings
+from gmi.core.models import (
     CommitRequest,
     FactInput,
     MemoryDomain,
@@ -18,7 +18,7 @@ from governed_memory.core.models import (
     QueryRequest,
     RetrievalOptions,
 )
-from governed_memory.storage.postgres import PostgresStorageBackend
+from gmi.storage.postgres import PostgresStorageBackend
 
 PG_URL = os.environ.get("GMI_TEST_DATABASE_URL")
 pytestmark = pytest.mark.skipif(not PG_URL, reason="GMI_TEST_DATABASE_URL not configured")

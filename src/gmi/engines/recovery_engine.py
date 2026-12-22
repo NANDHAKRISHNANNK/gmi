@@ -5,9 +5,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from governed_memory.core.exceptions import AuthorizationError, NotFoundError, StalePlanError
-from governed_memory.core.identity import VerifiedIdentity
-from governed_memory.core.models import (
+from gmi.core.exceptions import AuthorizationError, NotFoundError, StalePlanError
+from gmi.core.identity import VerifiedIdentity
+from gmi.core.models import (
     ApprovalRequest,
     FactStatus,
     LineageRelation,
@@ -18,9 +18,9 @@ from governed_memory.core.models import (
     RecoveryCandidate,
     RecoveryReport,
 )
-from governed_memory.core.provenance import compute_logical_key, compute_plan_hash
-from governed_memory.security.authorization import AuthorizationEngine
-from governed_memory.storage.interfaces import StorageBackend
+from gmi.core.provenance import compute_logical_key, compute_plan_hash
+from gmi.security.authorization import AuthorizationEngine
+from gmi.storage.interfaces import StorageBackend
 
 
 class RecoveryEngine:

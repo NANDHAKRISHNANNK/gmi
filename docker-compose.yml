@@ -65,7 +65,7 @@ services:
     build:
       context: .
       dockerfile: docker/Dockerfile
-    command: ["uv", "run", "python", "-m", "governed_memory.worker.outbox_worker"]
+    command: ["uv", "run", "python", "-m", "gmi.worker.outbox_worker"]
     environment:
       GMI_DATABASE_URL: postgresql+asyncpg://gmi:gmi@postgres:5432/gmi
       GMI_STORAGE_BACKEND: postgres

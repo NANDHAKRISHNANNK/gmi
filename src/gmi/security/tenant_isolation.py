@@ -2,8 +2,8 @@
 
 from uuid import UUID
 
-from governed_memory.core.exceptions import TenantIsolationError
-from governed_memory.core.identity import VerifiedIdentity
+from gmi.core.exceptions import TenantIsolationError
+from gmi.core.identity import VerifiedIdentity
 
 
 def assert_same_tenant(

@@ -11,12 +11,12 @@ from examples.langgraph_billing.langgraph_agent import (
     _TestClientTransport,
     build_langgraph_workflow,
 )
-from governed_memory.api.rest import create_app
-from governed_memory.api.service import GovernanceService
-from governed_memory.config import Settings
+from gmi.api.rest import create_app
+from gmi.api.service import GovernanceService
+from gmi.config import Settings
 
 
-def test_langgraph_workflow_governed_memory() -> None:
+def test_langgraph_workflow_gmi() -> None:
     settings = Settings(
         storage_backend="memory",
         embedding_provider="deterministic",

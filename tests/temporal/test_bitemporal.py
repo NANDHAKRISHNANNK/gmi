@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 from datetime import UTC, datetime, timedelta
 
-from governed_memory.core.models import (
+from gmi.core.models import (
     CommitRequest,
     FactInput,
     MemoryDomain,

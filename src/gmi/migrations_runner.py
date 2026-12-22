@@ -10,7 +10,7 @@ from alembic.config import Config
 
 def run_migrations(revision: str = "head") -> None:
     """Apply bundled Alembic migrations up to ``revision`` against ``GMI_DATABASE_URL``."""
-    package_root = files("governed_memory")
+    package_root = files("gmi")
     bundled_ini = package_root.joinpath("_alembic.ini")
     bundled_migrations = package_root.joinpath("_migrations")
     if bundled_ini.is_file() and bundled_migrations.is_dir():

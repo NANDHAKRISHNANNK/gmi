@@ -8,9 +8,9 @@ from uuid import UUID
 import pytest
 from fastapi.testclient import TestClient
 
-from governed_memory.api.rest import create_app
-from governed_memory.api.service import GovernanceService
-from governed_memory.config import Settings
+from gmi.api.rest import create_app
+from gmi.api.service import GovernanceService
+from gmi.config import Settings
 
 
 @dataclass

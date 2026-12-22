@@ -6,14 +6,14 @@ import sys
 
 import uvicorn
 
-from governed_memory.api.rest import create_app
-from governed_memory.config import get_settings
+from gmi.api.rest import create_app
+from gmi.config import get_settings
 
 
 def main() -> None:
     """Run database migrations (``gmi migrate``) or start the API server."""
     if len(sys.argv) > 1 and sys.argv[1] == "migrate":
-        from governed_memory.migrations_runner import run_migrations
+        from gmi.migrations_runner import run_migrations
 
         run_migrations()
         return

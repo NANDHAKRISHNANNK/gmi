@@ -11,10 +11,10 @@ import httpx
 from fastapi.testclient import TestClient
 from langgraph.graph import END, StateGraph
 
-from governed_memory.api.rest import create_app
-from governed_memory.api.service import GovernanceService
-from governed_memory.config import Settings
-from governed_memory.sdk.client import MemoryClient
+from gmi.api.rest import create_app
+from gmi.api.service import GovernanceService
+from gmi.config import Settings
+from gmi.sdk.client import MemoryClient
 
 
 class _TestClientTransport(httpx.BaseTransport):

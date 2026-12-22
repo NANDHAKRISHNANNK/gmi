@@ -10,16 +10,16 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from governed_memory.core.events import compute_audit_hash
-from governed_memory.core.models import (
+from gmi.core.events import compute_audit_hash
+from gmi.core.models import (
     AuditReceiptRecord,
     FactRecord,
     FactStatus,
     MemoryDomain,
     ProvenanceRecord,
 )
-from governed_memory.core.temporal import matches_bitemporal
-from governed_memory.storage.vector import cosine_similarity
+from gmi.core.temporal import matches_bitemporal
+from gmi.storage.vector import cosine_similarity
 
 
 class _InMemoryState:

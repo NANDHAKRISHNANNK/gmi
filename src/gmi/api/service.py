@@ -6,10 +6,10 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID, uuid4
 
-from governed_memory.config import Settings, get_settings
-from governed_memory.core.exceptions import PolicyExpiredError
-from governed_memory.core.identity import VerifiedIdentity
-from governed_memory.core.models import (
+from gmi.config import Settings, get_settings
+from gmi.core.exceptions import PolicyExpiredError
+from gmi.core.identity import VerifiedIdentity
+from gmi.core.models import (
     ApprovalRequest,
     AuditQueryRequest,
     AuditReceiptRecord,
@@ -24,24 +24,24 @@ from governed_memory.core.models import (
     QueryResult,
     RecoveryReport,
 )
-from governed_memory.core.policies import LocalPolicyCache, PolicyRecord, sign_policy
-from governed_memory.engines.audit_engine import AuditEngine
-from governed_memory.engines.conflict_engine import ConflictEngine
-from governed_memory.engines.read_engine import ReadEngine
-from governed_memory.engines.recovery_engine import RecoveryEngine
-from governed_memory.engines.write_engine import WriteEngine
-from governed_memory.security.authentication import AuthenticationEngine, hash_api_key
-from governed_memory.security.authorization import AuthorizationEngine
-from governed_memory.security.trust import TrustEvaluationEngine
-from governed_memory.storage.interfaces import EmbeddingProvider, StorageBackend
-from governed_memory.storage.memory_store import InMemoryStorageBackend
-from governed_memory.storage.postgres import PostgresStorageBackend
-from governed_memory.storage.vector import (
+from gmi.core.policies import LocalPolicyCache, PolicyRecord, sign_policy
+from gmi.engines.audit_engine import AuditEngine
+from gmi.engines.conflict_engine import ConflictEngine
+from gmi.engines.read_engine import ReadEngine
+from gmi.engines.recovery_engine import RecoveryEngine
+from gmi.engines.write_engine import WriteEngine
+from gmi.security.authentication import AuthenticationEngine, hash_api_key
+from gmi.security.authorization import AuthorizationEngine
+from gmi.security.trust import TrustEvaluationEngine
+from gmi.storage.interfaces import EmbeddingProvider, StorageBackend
+from gmi.storage.memory_store import InMemoryStorageBackend
+from gmi.storage.postgres import PostgresStorageBackend
+from gmi.storage.vector import (
     DeterministicHashEmbedder,
     OpenAICompatibleEmbedder,
     SentenceTransformersEmbedder,
 )
-from governed_memory.worker.outbox_worker import OutboxWorker
+from gmi.worker.outbox_worker import OutboxWorker
 
 
 class GovernanceService:

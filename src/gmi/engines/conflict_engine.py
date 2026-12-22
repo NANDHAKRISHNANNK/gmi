@@ -7,8 +7,8 @@ from datetime import datetime
 from typing import Any
 from uuid import UUID
 
-from governed_memory.core.models import ConflictStrategy, FactRecord, FactStatus
-from governed_memory.core.temporal import intervals_overlap
+from gmi.core.models import ConflictStrategy, FactRecord, FactStatus
+from gmi.core.temporal import intervals_overlap
 
 
 @dataclass(slots=True)

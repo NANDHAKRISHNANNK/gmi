@@ -10,13 +10,13 @@ from fastapi import Depends, FastAPI, Header, Request
 from fastapi.responses import JSONResponse
 from opentelemetry import trace
 
-from governed_memory import __version__
-from governed_memory.api.gateway import UniversalGateway
-from governed_memory.api.service import GovernanceService
-from governed_memory.config import Settings, get_settings
-from governed_memory.core.exceptions import GMIError
-from governed_memory.core.identity import VerifiedIdentity
-from governed_memory.core.models import (
+from gmi import __version__
+from gmi.api.gateway import UniversalGateway
+from gmi.api.service import GovernanceService
+from gmi.config import Settings, get_settings
+from gmi.core.exceptions import GMIError
+from gmi.core.identity import VerifiedIdentity
+from gmi.core.models import (
     ApprovalRequest,
     AuditQueryRequest,
     CommitRequest,
@@ -25,7 +25,7 @@ from governed_memory.core.models import (
     QueryRequest,
 )
 
-tracer = trace.get_tracer("governed_memory.rest")
+tracer = trace.get_tracer("gmi.rest")
 
 
 def create_app(

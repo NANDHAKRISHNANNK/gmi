@@ -5,8 +5,8 @@ Thanks for considering a contribution.
 ## Development setup
 
 ```bash
-git clone https://github.com/NANDHAKRISHNANNK/governed-memory.git
-cd governed-memory
+git clone https://github.com/NANDHAKRISHNANNK/gmi.git
+cd gmi
 uv venv
 uv sync --all-extras
 ```

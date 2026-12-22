@@ -10,7 +10,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import UUID
 
-from governed_memory.core.exceptions import PolicyExpiredError
+from gmi.core.exceptions import PolicyExpiredError
 
 
 def canonical_policy_bytes(

@@ -6,11 +6,11 @@ import asyncio
 
 import pytest
 
-from governed_memory.core.exceptions import (
+from gmi.core.exceptions import (
     IdempotencyMismatchError,
     StalePlanError,
 )
-from governed_memory.core.models import (
+from gmi.core.models import (
     ApprovalRequest,
     CommitRequest,
     FactInput,

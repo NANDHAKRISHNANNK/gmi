@@ -32,7 +32,7 @@ GMI v1.0.0 is the first deployable release of the Governed Memory Infrastructure
 
 ### Storage & workers
 - **PostgreSQL + pgvector** storage backend (Alembic migration `0001_initial_schema`) and in-memory backend for tests/local use.
-- **Transactional outbox worker** (`governed_memory.worker.outbox_worker`) with retry, backoff, and dead-letter handling for syncing canonical state to vector embeddings.
+- **Transactional outbox worker** (`gmi.worker.outbox_worker`) with retry, backoff, and dead-letter handling for syncing canonical state to vector embeddings.
 - Configurable embedding providers: `deterministic`, `sentence_transformers`, `openai_compatible`.
 
 ## Deployability
@@ -68,7 +68,7 @@ First release — install with:
 
 ```bash
 uv sync --all-extras
-uv run uvicorn governed_memory.api.rest:create_app --factory --host 0.0.0.0 --port 8000
+uv run uvicorn gmi.api.rest:create_app --factory --host 0.0.0.0 --port 8000
 ```
 
 Or run the full stack:

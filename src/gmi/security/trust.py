@@ -5,8 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from governed_memory.core.identity import VerifiedIdentity
-from governed_memory.core.models import MemoryDomain, ProvenanceInput
+from gmi.core.identity import VerifiedIdentity
+from gmi.core.models import MemoryDomain, ProvenanceInput
 
 
 @dataclass(frozen=True, slots=True)

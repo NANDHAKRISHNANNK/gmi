@@ -7,9 +7,9 @@ from uuid import UUID
 
 from mcp.server.mcpserver import MCPServer
 
-from governed_memory.api.gateway import UniversalGateway
-from governed_memory.api.service import GovernanceService
-from governed_memory.core.models import (
+from gmi.api.gateway import UniversalGateway
+from gmi.api.service import GovernanceService
+from gmi.core.models import (
     ApprovalRequest,
     AuditQueryRequest,
     CommitRequest,
@@ -30,7 +30,7 @@ def create_mcp_server(
     service: GovernanceService, *, default_api_key: str | None = None
 ) -> MCPServer:
     """Create an MCP server whose tools call the exact same GovernanceService as REST."""
-    mcp = MCPServer("governed-memory")
+    mcp = MCPServer("gmi")
     gateway = UniversalGateway(service)
 
     async def _resolve(api_key: str | None):
