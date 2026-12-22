@@ -34,7 +34,7 @@ class Settings(BaseSettings):
 
     # Embeddings & Retrieval
     embedding_provider: Literal["deterministic", "sentence_transformers", "openai_compatible"] = (
-        "sentence_transformers"
+        "deterministic"
     )
     embedding_dim: int = Field(default=384, ge=8)
     sentence_transformers_model: str = "all-MiniLM-L6-v2"

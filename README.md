@@ -1,6 +1,7 @@
 # Governed Memory Infrastructure (GMI)
 
 [![CI](https://github.com/NANDHAKRISHNANNK/governed-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/NANDHAKRISHNANNK/governed-memory/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/governed-memory.svg)](https://pypi.org/project/governed-memory/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)](pyproject.toml)
 
@@ -36,16 +37,33 @@ Every fact stored in GMI gets:
 
 ## Quick start
 
+### Install from PyPI
+
+```bash
+pip install governed-memory
+# or: uv add governed-memory
+
+gmi migrate      # applies bundled Alembic migrations to GMI_DATABASE_URL (Postgres + pgvector)
+gmi              # starts the REST API on http://localhost:8000
+```
+
+Optional extras:
+
+```bash
+pip install "governed-memory[sentence-transformers]"   # local neural embeddings
+pip install "governed-memory[langgraph]"               # run the LangGraph example
+```
+
+The default embedding provider is `deterministic` (zero-dependency, offline). No model download is required to start.
+
 ### 60-second local demo (in-memory, no DB or Docker)
 
 ```bash
 uv venv && uv pip install -e .
-GMI_EMBEDDING_PROVIDER=deterministic uv run python examples/multi_agent_billing/demo_billing.py
+uv run python examples/multi_agent_billing/demo_billing.py
 ```
 
-The demo walks through a multi-agent billing scenario: trusted writes, untrusted agent writes, masked reads, a compromised agent poisoning memory, quarantine preview → approval → execution, and audit chain verification.
-
-*(`GMI_EMBEDDING_PROVIDER=deterministic` avoids downloading a sentence-transformers model. Omit it to use the default `sentence_transformers` embedder.)*
+The demo walks through a multi-agent billing scenario: trusted writes, untrusted agent writes, masked reads, a compromised agent poisoning memory, quarantine preview → approval → execution, and audit chain verification. It runs offline using the deterministic embedder.
 
 ### REST API
 
@@ -73,7 +91,7 @@ Migrations run automatically via the one-shot `gmi-migrate` service (`alembic up
 
 ```bash
 docker compose run --rm gmi-migrate
-# or locally: uv run alembic upgrade head
+# or locally: uv run gmi migrate  (equivalent to: uv run alembic upgrade head)
 ```
 
 The compose stack uses `GMI_EMBEDDING_PROVIDER=deterministic` so it starts offline without downloading models. Override env vars in `docker-compose.yml` for production, and **replace the placeholder `GMI_JWT_SECRET` / `GMI_POLICY_SIGNING_KEY`**.
@@ -140,7 +158,7 @@ AI agent / MCP client / Python SDK
 - **Roles:** `admin`, `auditor`, `writer`, `reader` (customizable via RBAC policy)
 - **Conflict strategies:** `supersede`, `reject`, `quarantine`, `coexist`, `authority_wins`
 - **Trust levels** control whether agent-sourced facts are auto-active or need review
-- **Embedding providers:** `deterministic` (offline), `sentence_transformers` (default), `openai_compatible`
+- **Embedding providers:** `deterministic` (default, offline), `sentence_transformers` (requires the optional extra), `openai_compatible`
 
 All settings use the `GMI_` prefix (e.g. `GMI_DATABASE_URL`, `GMI_STORAGE_BACKEND`, `GMI_EMBEDDING_PROVIDER`, `GMI_JWT_SECRET`, `GMI_POLICY_SIGNING_KEY`).
 
@@ -166,7 +184,7 @@ Postgres integration tests live in `tests/integration/` and run when `GMI_TEST_D
 Known limitations:
 - Docker runtime is validated by the CI `docker-smoke` job.
 - Compose secrets are development placeholders — override them in production.
-- Default `sentence_transformers` provider downloads a model on first use; use `deterministic` or `openai_compatible` as needed.
+- `sentence_transformers` embeddings require the optional extra and download a model on first use; the default `deterministic` provider works offline.
 
 See [RELEASE_NOTES_v1.0.0.md](RELEASE_NOTES_v1.0.0.md) for details.
 
