@@ -37,7 +37,7 @@ GMI v1.0.0 is the first deployable release of the Governed Memory Infrastructure
 
 ## Deployability
 
-- **Docker Compose stack**: `postgres` (pgvector), `minio`, one-shot `gmi-migrate` (`alembic upgrade head`), `gmi-api` (with `/healthz` healthcheck), and `gmi-worker`.
+- **Docker Compose stack**: `postgres` (pgvector), one-shot `gmi-migrate` (`alembic upgrade head`), `gmi-api` (with `/healthz` healthcheck), and `gmi-worker`. Object evidence is stored on a shared local volume (`gmi_objects`); no external object-store container is required.
 - `.dockerignore` to keep secrets (`.env`), virtualenvs, and local artifacts out of the build context.
 - Reproducible Docker builds using `uv sync --frozen --no-dev`.
 - README quickstart covering local `uv` usage, Docker Compose commands, core flows, and testing.

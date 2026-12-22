@@ -19,7 +19,7 @@ uv pip install -e .
 uv run gmi         # starts the API server (or run `python -m governed_memory.api.rest:create_app` for dev)
 ```
 
-Docker Compose (postgres + minio + gmi‑migrate + gmi‑api + gmi‑worker):
+Docker Compose (postgres + gmi‑migrate + gmi‑api + gmi‑worker):
 ```bash
 docker compose up -d --build                 # builds image, runs migrations, starts all services
 docker compose ps                            # gmi-api should report "healthy"
