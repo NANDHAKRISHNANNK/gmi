@@ -1,61 +1,180 @@
 # Governed Memory Infrastructure (GMI)
 
-> **Governed Memory Infrastructure (GMI)** — permissioned, bitemporal, traceable, and recoverable memory governance layer for AI agents.
+[![CI](https://github.com/NANDHAKRISHNANNK/governed-memory/actions/workflows/ci.yml/badge.svg)](https://github.com/NANDHAKRISHNANNK/governed-memory/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Python 3.13+](https://img.shields.io/badge/python-3.13%2B-blue.svg)](pyproject.toml)
 
-## What it does
-Provides an immutable, auditable record of every operational decision made by your AI agents. Every fact you store gets:
-- A **logical key** (`tenant|scope|domain|subject|predicate`) → deterministic SHA‑256 hash
-- Bitemporal validity windows (`valid_from` / `valid_to`)
-- Signed policy verification (HMAC‑SHA256)
-- Full provenance, lineage, and audit receipts
-- Field‑level masking per role/scope
-- Quarantine & recovery plans with compensation
+> **Audit-grade, bitemporal, reversible memory governance for AI agents.**
 
-## Quick start (local)
+Most agent memory layers answer *"what should the agent remember?"* GMI answers the harder enterprise question: *"who wrote this fact, under which policy, when was it true, and how do we prove it — and roll it back if it's poisoned?"*
+
+Every fact stored in GMI gets:
+
+- A **logical key** (`tenant|scope|domain|subject|predicate`) → deterministic SHA-256 hash
+- **Bitemporal history** (`valid_from`/`valid_to` plus system time) so you can query "what was true then" and "what did we believe then"
+- **Signed policies** (HMAC-SHA256) with fail-closed verification
+- **Provenance, lineage, and a tamper-evident audit receipt chain** (append-only DB trigger)
+- **Field-level masking** by role and scope
+- **Conflict resolution** (`supersede`, `reject`, `quarantine`, `coexist`, `authority_wins`)
+- **Quarantine and compensating recovery** — preview impact, require approval, quarantine a poisoned source or fact, and recover cleanly
+
+---
+
+## Why not just vector memory?
+
+| Requirement | Typical vector memory | GMI |
+|---|---|---|
+| Fast semantic recall | ✅ | ✅ (pgvector + hybrid search) |
+| Remember *why* a fact exists | ⚠️ optional metadata | ✅ provenance + lineage |
+| Time-travel on facts | ❌ | ✅ bitemporal queries |
+| Policy-enforced access + masking | ❌ | ✅ signed RBAC/masking policies |
+| Immutable audit trail | ❌ | ✅ hash-chained receipts + DB trigger |
+| Revoke a poisoned memory and compensate | ❌ | ✅ quarantine → approval → recovery |
+| MCP + REST + Python SDK parity | ⚠️ varies | ✅ same governance core |
+
+---
+
+## Quick start
+
+### 60-second local demo (in-memory, no DB or Docker)
+
 ```bash
-cd D:/GMI
-uv venv .          # creates .venv
-uv pip install -e .
-uv run gmi         # starts the API server (or run `python -m governed_memory.api.rest:create_app` for dev)
+uv venv && uv pip install -e .
+GMI_EMBEDDING_PROVIDER=deterministic uv run python examples/multi_agent_billing/demo_billing.py
 ```
 
-Docker Compose (postgres + gmi‑migrate + gmi‑api + gmi‑worker):
+The demo walks through a multi-agent billing scenario: trusted writes, untrusted agent writes, masked reads, a compromised agent poisoning memory, quarantine preview → approval → execution, and audit chain verification.
+
+*(`GMI_EMBEDDING_PROVIDER=deterministic` avoids downloading a sentence-transformers model. Omit it to use the default `sentence_transformers` embedder.)*
+
+### REST API
+
 ```bash
-docker compose up -d --build                 # builds image, runs migrations, starts all services
-docker compose ps                            # gmi-api should report "healthy"
-curl http://localhost:8000/healthz           # -> {"status":"ok","backend":"postgres"}
-docker compose logs -f gmi-api               # follow API logs
-docker compose down -v                       # stop and remove volumes
+uv run gmi
+# or: uv run uvicorn governed_memory.api.rest:create_app --factory --host 0.0.0.0 --port 8000
+curl http://localhost:8000/healthz
+# {"status":"ok","backend":"postgres"}
 ```
-Migrations run automatically via the one-shot `gmi-migrate` service (`alembic upgrade head`)
-before `gmi-api` and `gmi-worker` start. To run them manually:
+
+Interactive API docs: **http://localhost:8000/docs**
+
+### Docker Compose (Postgres + pgvector + API + worker)
+
+```bash
+docker compose up -d --build     # builds image, runs migrations, starts all services
+docker compose ps                # gmi-api should report "healthy"
+curl http://localhost:8000/healthz
+# {"status":"ok","backend":"postgres"}
+docker compose logs -f gmi-api
+docker compose down -v           # stop and remove volumes
+```
+
+Migrations run automatically via the one-shot `gmi-migrate` service (`alembic upgrade head`) before `gmi-api` and `gmi-worker` start. To run them manually:
+
 ```bash
 docker compose run --rm gmi-migrate
+# or locally: uv run alembic upgrade head
 ```
-The compose stack uses `GMI_EMBEDDING_PROVIDER=deterministic` so it works offline without
-downloading embedding models; override env vars in `docker-compose.yml` for production use.
+
+The compose stack uses `GMI_EMBEDDING_PROVIDER=deterministic` so it starts offline without downloading models. Override env vars in `docker-compose.yml` for production, and **replace the placeholder `GMI_JWT_SECRET` / `GMI_POLICY_SIGNING_KEY`**.
+
+---
+
+## Python SDK example
+
+```python
+from governed_memory.sdk.client import MemoryClient
+
+with MemoryClient(endpoint="http://localhost:8000", api_key="your-agent-key") as gmi:
+    gmi.commit(
+        scope="billing",
+        fact={"subject": "CUSTOMER_101", "predicate": "billing_status",
+              "value": {"status": "active", "card_last4": "4242"}},
+        provenance={"source": "billing_service", "source_id": "evt_1"},
+        idempotency_key="idem-1",
+    )
+    result = gmi.query(scopes=["billing"], subject="CUSTOMER_101")
+    history = gmi.history(result["facts"][0]["fact_id"])
+    audit = gmi.audit(limit=10)
+```
+
+The SDK is a thin HTTP client — it never bypasses server-side governance.
+
+---
 
 ## Core flows
-1. **Commit** – `memory.commit` → idempotency → auth → trust → conflict → write engine
-2. **Query** – `memory.query` → authorization pre‑filter → bitemporal filter → field masking
-3. **Quarantine** – preview → impact analysis → approval → compensating recovery
-4. **Audit** – tamper‑evident receipt chain
 
-## Scopes & Policies
-- Tenants, scopes (billing, agent_scratch, hr, …)
-- Roles: admin, auditor, writer, reader
-- Conflict strategies: supersede, reject, quarantine, coexist, authority_wins
-- Trust levels drive enterprise vs agent memory admission
+1. **Commit** — `POST /v1/memory/commit` → idempotency → auth → trust → conflict resolution → write engine → outbox event
+2. **Query** — `POST /v1/memory/query` → authorization pre-filter → bitemporal filter → hybrid retrieval → field masking
+3. **Quarantine** — `preview` → impact analysis → `approve` → compensating recovery `quarantine`
+4. **Audit** — `GET /v1/audit` → tamper-evident receipt chain with provenance
 
-## API docs
-Once the server is running, interactive FastAPI docs are available at:
-`http://localhost:8000/docs`
+### MCP server
+
+`governed_memory.api.mcp.create_mcp_server(service)` exposes the same eight governed tools over MCP (`memory_commit`, `memory_query`, `memory_get`, `memory_history`, `memory_quarantine_preview`, `memory_approve`, `memory_quarantine`, `memory_audit`), backed by the exact same `GovernanceService` as REST.
+
+### Architecture
+
+```
+AI agent / MCP client / Python SDK
+                │
+        REST (FastAPI) · MCP · SDK
+                │
+    UniversalGateway (auth, identity, rate limits)
+                │
+    GovernanceService
+     ├─ WriteEngine      (idempotency, trust, conflict, versions, outbox)
+     ├─ ReadEngine       (policy filter, bitemporal, masking)
+     ├─ RecoveryEngine   (quarantine preview → approval → compensation)
+     └─ AuditEngine      (hash-chained receipts, provenance)
+                │
+ StorageBackend:  PostgreSQL + pgvector   |   in-memory (tests/demo)
+ OutboxWorker:    canonical DB → embeddings sync with retry/dead-letter
+```
+
+---
+
+## Scopes, policies & configuration
+
+- **Tenants & scopes** (`billing`, `agent_scratch`, `hr`, …) with `agent` vs `enterprise` memory domains
+- **Roles:** `admin`, `auditor`, `writer`, `reader` (customizable via RBAC policy)
+- **Conflict strategies:** `supersede`, `reject`, `quarantine`, `coexist`, `authority_wins`
+- **Trust levels** control whether agent-sourced facts are auto-active or need review
+- **Embedding providers:** `deterministic` (offline), `sentence_transformers` (default), `openai_compatible`
+
+All settings use the `GMI_` prefix (e.g. `GMI_DATABASE_URL`, `GMI_STORAGE_BACKEND`, `GMI_EMBEDDING_PROVIDER`, `GMI_JWT_SECRET`, `GMI_POLICY_SIGNING_KEY`).
+
+---
 
 ## Testing
+
 ```bash
-pytest tests/unit tests/temporal tests/security tests/adversarial
+uv sync --all-extras
+uv run pytest tests/unit tests/temporal tests/security tests/adversarial -q   # 15 tests
+uv run ruff check src tests
+uv run ruff format --check src tests
 ```
-All tests currently pass (15/15).
+
+Postgres integration tests live in `tests/integration/` and run when `GMI_TEST_DATABASE_URL` points at a migrated pgvector database.
+
+---
+
+## Project status
+
+`v1.0.0` — core engines, REST + MCP + SDK, Postgres/pgvector backend, migrations, outbox worker, Docker Compose stack, and CI (lint, tests, Docker smoke test) are in place.
+
+Known limitations:
+- Docker runtime is validated by the CI `docker-smoke` job.
+- Compose secrets are development placeholders — override them in production.
+- Default `sentence_transformers` provider downloads a model on first use; use `deterministic` or `openai_compatible` as needed.
+
+See [RELEASE_NOTES_v1.0.0.md](RELEASE_NOTES_v1.0.0.md) for details.
+
+## Contributing & security
+
+- [CONTRIBUTING.md](CONTRIBUTING.md)
+- [SECURITY.md](SECURITY.md)
 
 ## License
-MIT (to be set when released).
+
+[MIT](LICENSE)
