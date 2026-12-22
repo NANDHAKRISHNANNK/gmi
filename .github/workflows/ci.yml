@@ -61,6 +61,10 @@ jobs:
           docker compose logs
           exit 1
 
+      - name: Dump stack logs on failure
+        if: failure()
+        run: docker compose logs --no-color --timestamps
+
       - name: Tear down stack
         if: always()
         run: docker compose down -v
